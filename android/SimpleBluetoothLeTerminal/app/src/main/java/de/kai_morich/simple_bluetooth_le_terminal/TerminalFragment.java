@@ -23,6 +23,7 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -146,7 +147,36 @@ public class TerminalFragment extends Fragment implements ServiceConnection, Ser
 
         View sendBtn = view.findViewById(R.id.send_btn);
         sendBtn.setOnClickListener(v -> send(sendText.getText().toString()));
+
+        // Command buttons
+        view.findViewById(R.id.cmd_ping).setOnClickListener(v -> cmdSend("PING"));
+        view.findViewById(R.id.cmd_status).setOnClickListener(v -> cmdSend("STATUS"));
+        view.findViewById(R.id.cmd_led_on).setOnClickListener(v -> cmdSend("LED ON"));
+        view.findViewById(R.id.cmd_led_off).setOnClickListener(v -> cmdSend("LED OFF"));
+        view.findViewById(R.id.cmd_reset).setOnClickListener(v -> cmdSend("RESET"));
+        EditText cmdCustomInput = view.findViewById(R.id.cmd_custom_input);
+        view.findViewById(R.id.cmd_custom_send).setOnClickListener(v -> {
+            String text = cmdCustomInput.getText().toString().trim();
+            if (!text.isEmpty()) cmdSend(text);
+        });
+
         return view;
+    }
+
+    private void cmdSend(String str) {
+        if (connected != Connected.True) {
+            Toast.makeText(getActivity(), R.string.not_connected, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            byte[] data = (str + newline).getBytes();
+            SpannableStringBuilder spn = new SpannableStringBuilder("TX: " + str + '\n');
+            spn.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.colorSendText)), 0, spn.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            receiveText.append(spn);
+            service.write(data);
+        } catch (Exception e) {
+            onSerialIoError(e);
+        }
     }
 
     @Override

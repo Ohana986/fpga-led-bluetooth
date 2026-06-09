@@ -154,14 +154,6 @@ public class DevicesFragment extends ListFragment {
         dashboardRssi = header.findViewById(R.id.dashboard_rssi);
         dashboardMtu = header.findViewById(R.id.dashboard_mtu);
         dashboardScanState = header.findViewById(R.id.dashboard_scan_state);
-        header.findViewById(R.id.dashboard_scan).setOnClickListener(v -> startScan());
-        header.findViewById(R.id.dashboard_terminal).setOnClickListener(v -> openFirstTerminal());
-        header.findViewById(R.id.dashboard_light).setOnClickListener(v -> openLightControl());
-        header.findViewById(R.id.dashboard_commands).setOnClickListener(v -> openCommands());
-        header.findViewById(R.id.dashboard_orientation).setOnClickListener(v -> openOrientation());
-        footer.findViewById(R.id.dashboard_terminal_panel).setOnClickListener(v -> openFirstTerminal());
-        footer.findViewById(R.id.dashboard_command_panel).setOnClickListener(v -> openCommands());
-        footer.findViewById(R.id.dashboard_orientation_panel).setOnClickListener(v -> openOrientation());
         getListView().addHeaderView(header, null, false);
         getListView().addFooterView(footer, null, false);
         getListView().setDivider(new ColorDrawable(Color.TRANSPARENT));
@@ -191,6 +183,7 @@ public class DevicesFragment extends ListFragment {
     @Override
     public void onResume() {
         super.onResume();
+        getActivity().setTitle(R.string.search_title);
         getActivity().registerReceiver(discoveryBroadcastReceiver, discoveryIntentFilter);
         if(bluetoothAdapter == null) {
             setEmptyText(getString(R.string.bluetooth_not_supported));
@@ -233,7 +226,21 @@ public class DevicesFragment extends ListFragment {
         } else if (id == R.id.ble_scan_stop) {
             stopScan();
             return true;
-        } else if (id == R.id.orientationLab) {
+        } else if (id == R.id.menu_terminal) {
+            if(listItems.isEmpty()) {
+                android.widget.Toast.makeText(getActivity(), R.string.dashboard_no_device, android.widget.Toast.LENGTH_SHORT).show();
+                return true;
+            }
+            stopScan();
+            BluetoothUtil.Device device = listItems.get(0);
+            updateFeaturedDevice(device);
+            Bundle args = new Bundle();
+            args.putString("device", device.getDevice().getAddress());
+            Fragment fragment = new TerminalFragment();
+            fragment.setArguments(args);
+            getFragmentManager().beginTransaction().replace(R.id.fragment, fragment, "terminal").addToBackStack(null).commit();
+            return true;
+        } else if (id == R.id.menu_orientation) {
             stopScan();
             Fragment fragment = new OrientationFragment();
             getFragmentManager().beginTransaction().replace(R.id.fragment, fragment, "orientation").addToBackStack(null).commit();
@@ -370,37 +377,6 @@ public class DevicesFragment extends ListFragment {
         openLightControl(device);
     }
 
-    private void openFirstTerminal() {
-        if(listItems.isEmpty()) {
-            android.widget.Toast.makeText(getActivity(), R.string.dashboard_no_device, android.widget.Toast.LENGTH_SHORT).show();
-            return;
-        }
-        stopScan();
-        BluetoothUtil.Device device = listItems.get(0);
-        updateFeaturedDevice(device);
-        openTerminal(device);
-    }
-
-    private void openTerminal(BluetoothUtil.Device device) {
-        Bundle args = new Bundle();
-        args.putString("device", device.getDevice().getAddress());
-        Fragment fragment = new TerminalFragment();
-        fragment.setArguments(args);
-        getFragmentManager().beginTransaction().replace(R.id.fragment, fragment, "terminal").addToBackStack(null).commit();
-    }
-
-    private void openCommands() {
-        stopScan();
-        Fragment fragment = new QuickSendFragment();
-        getFragmentManager().beginTransaction().replace(R.id.fragment, fragment, "quick_send").addToBackStack(null).commit();
-    }
-
-    private void openLightControl() {
-        stopScan();
-        Fragment fragment = new LightControlFragment();
-        getFragmentManager().beginTransaction().replace(R.id.fragment, fragment, "light_control").addToBackStack(null).commit();
-    }
-
     private void openLightControl(BluetoothUtil.Device device) {
         stopScan();
         Bundle args = new Bundle();
@@ -408,12 +384,6 @@ public class DevicesFragment extends ListFragment {
         Fragment fragment = new LightControlFragment();
         fragment.setArguments(args);
         getFragmentManager().beginTransaction().replace(R.id.fragment, fragment, "light_control").addToBackStack(null).commit();
-    }
-
-    private void openOrientation() {
-        stopScan();
-        Fragment fragment = new OrientationFragment();
-        getFragmentManager().beginTransaction().replace(R.id.fragment, fragment, "orientation").addToBackStack(null).commit();
     }
 
     private void updateFeaturedDevice(BluetoothUtil.Device device) {

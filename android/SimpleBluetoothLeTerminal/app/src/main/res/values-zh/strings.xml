@@ -3,6 +3,7 @@
     <string name="devices">BLE 设备</string>
     <string name="device_console">设备控制台</string>
     <string name="device_console_subtitle">扫描、连接并控制 BLE 串口设备</string>
+    <string name="search_title">搜索</string>
     <string name="scan">SCAN</string>
     <string name="stop">STOP</string>
     <string name="scanning">扫描中</string>
@@ -14,7 +15,7 @@
     <string name="unnamed_device">&lt;未命名&gt;</string>
     <string name="address_label">地址</string>
     <string name="profile_label">串口 Profile</string>
-    <string name="rssi_label">RSSI</string>
+    <string name="rssi_label">信号强度</string>
     <string name="mtu_label">MTU</string>
     <string name="disconnect">断开</string>
     <string name="commands">Commands</string>
@@ -69,6 +70,8 @@
     <string name="custom_command_hint">文本或 HEX 字节</string>
     <string name="recent_events">最近事件</string>
     <string name="no_events_yet">暂无事件</string>
+    <string name="menu_terminal">Terminal</string>
+    <string name="menu_orientation">水平仪</string>
     <string name="language">语言</string>
     <string name="language_title">语言</string>
     <string name="language_system">跟随系统</string>

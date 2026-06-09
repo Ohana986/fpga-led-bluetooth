@@ -3,6 +3,7 @@
     <string name="devices">BLE Devices</string>
     <string name="device_console">Device Console</string>
     <string name="device_console_subtitle">Scan, connect, and control BLE serial devices</string>
+    <string name="search_title">搜索</string>
     <string name="scan">SCAN</string>
     <string name="stop">STOP</string>
     <string name="scanning">Scanning</string>
@@ -69,6 +70,8 @@
     <string name="custom_command_hint">Text or HEX bytes</string>
     <string name="recent_events">Recent Events</string>
     <string name="no_events_yet">No events yet</string>
+    <string name="menu_terminal">Terminal</string>
+    <string name="menu_orientation">Orientation</string>
     <string name="language">Language</string>
     <string name="language_title">Language</string>
     <string name="language_system">System default</string>

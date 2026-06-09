@@ -11,8 +11,11 @@
         app:showAsAction="always"
         android:visible="false" />
     <item
-        android:id="@+id/orientationLab"
-        android:title="@string/orientation_lab" />
+        android:id="@+id/menu_terminal"
+        android:title="@string/menu_terminal" />
+    <item
+        android:id="@+id/menu_orientation"
+        android:title="@string/menu_orientation" />
     <item
         android:id="@+id/language"
         android:title="@string/language" />
