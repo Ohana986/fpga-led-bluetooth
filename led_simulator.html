@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FPGA LED 实时仿真器</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07090d;
+      --panel: #10151c;
+      --panel-2: #151c25;
+      --ink: #edf7ff;
+      --muted: #8ea0b4;
+      --dim: #556273;
+      --line: #283240;
+      --cyan: #35d5ff;
+      --green: #77f0a2;
+      --amber: #ffc861;
+      --red: #ff6c7a;
+      --violet: #bda2ff;
+      --shadow: rgba(0, 0, 0, .38);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(145deg, rgba(53, 213, 255, .08), transparent 34%),
+        linear-gradient(315deg, rgba(119, 240, 162, .06), transparent 32%),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    button, select, input {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: #17202b;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 9px 12px;
+      cursor: pointer;
+      transition: background .16s, border-color .16s, transform .16s;
+      min-height: 38px;
+    }
+
+    button:hover {
+      background: #1d2a38;
+      border-color: #3a4a5e;
+    }
+
+    button:active { transform: translateY(1px); }
+    button.primary { border-color: rgba(53, 213, 255, .62); background: #123044; }
+    button.good { border-color: rgba(119, 240, 162, .55); background: #17352a; }
+    button.warn { border-color: rgba(255, 200, 97, .52); background: #382b17; }
+    button.danger { border-color: rgba(255, 108, 122, .52); background: #391b24; }
+    button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+
+    select, input[type="number"] {
+      border: 1px solid var(--line);
+      background: #0e141b;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-height: 38px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .app {
+      width: min(1320px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 22px 0 26px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 38px);
+      line-height: 1.08;
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(16, 21, 28, .86);
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dim);
+      box-shadow: 0 0 0 3px rgba(85, 98, 115, .14);
+    }
+
+    .dot.on {
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(119, 240, 162, .16), 0 0 18px rgba(119, 240, 162, .55);
+    }
+
+    .dot.warn {
+      background: var(--amber);
+      box-shadow: 0 0 0 3px rgba(255, 200, 97, .16), 0 0 18px rgba(255, 200, 97, .42);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 388px;
+      gap: 16px;
+    }
+
+    .panel {
+      border: 1px solid rgba(255, 255, 255, .08);
+      background: linear-gradient(180deg, rgba(21, 28, 37, .98), rgba(12, 16, 22, .98));
+      border-radius: 8px;
+      box-shadow: 0 18px 48px var(--shadow);
+    }
+
+    .stage {
+      overflow: hidden;
+    }
+
+    .stage-head, .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 52px;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, .07);
+    }
+
+    .stage-head h2, .section-head h2 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: 0;
+      font-weight: 720;
+    }
+
+    .stage-head small, .section-head small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      min-height: clamp(420px, 52vw, 590px);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, .025), transparent 42%),
+        radial-gradient(circle at 50% 52%, rgba(53, 213, 255, .08), transparent 46%),
+        #090d13;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: inherit;
+    }
+
+    .frame-overlay {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: calc(100% - 28px);
+    }
+
+    .hex-leds {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 7px;
+      padding: 12px 14px 14px;
+      border-top: 1px solid rgba(255, 255, 255, .07);
+      background: rgba(7, 9, 13, .42);
+    }
+
+    .led-chip {
+      min-width: 0;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      padding: 8px 7px;
+      background: rgba(255, 255, 255, .035);
+    }
+
+    .led-chip strong {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .led-chip span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px;
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section {
+      padding: 14px;
+    }
+
+    .section + .section {
+      border-top: 1px solid rgba(255, 255, 255, .07);
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .wide { grid-column: 1 / -1; }
+
+    .stack {
+      display: grid;
+      gap: 9px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .row > * { min-width: 0; }
+    .row .grow { flex: 1; }
+
+    .checkbox {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 10px;
+      border: 1px solid rgba(255, 255, 255, .07);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .03);
+    }
+
+    .checkbox input {
+      margin-top: 1px;
+      accent-color: var(--cyan);
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .kv div {
+      min-width: 0;
+      padding: 8px 9px;
+      border: 1px solid rgba(255, 255, 255, .07);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .03);
+    }
+
+    .kv span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+
+    .kv b {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-weight: 650;
+    }
+
+    .log-panel {
+      grid-column: 1 / -1;
+      overflow: hidden;
+    }
+
+    .log-list {
+      max-height: 250px;
+      overflow: auto;
+      padding: 8px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      background: rgba(4, 6, 9, .48);
+    }
+
+    .log-line {
+      display: grid;
+      grid-template-columns: 84px minmax(190px, 1fr) minmax(150px, 1fr);
+      gap: 12px;
+      align-items: baseline;
+      padding: 6px 8px;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+
+    .log-line:hover { background: rgba(255, 255, 255, .04); }
+    .log-line.active { background: rgba(53, 213, 255, .10); color: var(--ink); }
+    .log-line .hex { color: #b7dfff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .log-line .desc { color: #a6b6c8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .log-line .idx { color: #6f7f91; }
+
+    .drop {
+      border: 1px dashed #405163;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .025);
+    }
+
+    .drop.drag {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .hint {
+      color: var(--dim);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1040px) {
+      .grid { grid-template-columns: 1fr; }
+      .topbar { grid-template-columns: 1fr; }
+      .status-strip { justify-content: flex-start; }
+      .side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .app { width: min(100vw - 16px, 1320px); padding-top: 12px; }
+      .side { grid-template-columns: 1fr; }
+      .control-grid, .kv { grid-template-columns: 1fr; }
+      .hex-leds { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .log-line { grid-template-columns: 66px 1fr; }
+      .log-line .desc { grid-column: 2; }
+      .canvas-wrap { min-height: 430px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>FPGA LED 实时仿真器</h1>
+        <div class="subtitle">Web Serial 接收蓝牙串口字节流，按 FPGA 的 cmd_parser / param_regs / rgb_effect_gen 逻辑渲染 8 颗 WS2812。</div>
+      </div>
+      <div class="status-strip">
+        <span class="pill"><span class="dot" id="serialDot"></span><span id="serialState">串口未连接</span></span>
+        <span class="pill"><span class="dot warn" id="sourceDot"></span><span id="sourceState">等待输入</span></span>
+        <span class="pill">50MHz 逻辑时钟</span>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="panel stage">
+        <div class="stage-head">
+          <div>
+            <h2>LED 实物预览</h2>
+            <small>物理排布：上排 5-8，下排 4-1；颜色由 FPGA RGB 逻辑计算，视觉层只增加灯珠光学效果。</small>
+          </div>
+          <span class="pill" id="effectiveMode">mode -</span>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="ledCanvas" aria-label="FPGA LED preview"></canvas>
+          <div class="frame-overlay">
+            <span class="pill" id="lastFrame">尚未收到帧</span>
+            <span class="pill" id="lastHex">--</span>
+          </div>
+        </div>
+        <div class="hex-leds" id="ledChips"></div>
+      </div>
+
+      <aside class="side">
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h2>实时输入</h2>
+              <small>CH9143 / 蓝牙串口透传</small>
+            </div>
+          </div>
+          <div class="section stack">
+            <div class="control-grid">
+              <button class="primary" id="btnSerial">连接串口</button>
+              <button id="btnDisconnect" disabled>断开</button>
+              <label class="wide">波特率
+                <select id="baud" class="wide">
+                  <option value="115200" selected>115200</option>
+                  <option value="57600">57600</option>
+                  <option value="38400">38400</option>
+                  <option value="9600">9600</option>
+                </select>
+              </label>
+              <button id="btnReset">复位仿真</button>
+              <button id="btnExport">导出捕获</button>
+            </div>
+            <div class="hint">串口功能需要在 Chrome/Edge 里通过 <b>http://localhost</b> 打开页面。浏览器会弹出端口选择框，选蓝牙串口对应的 COM 口即可。</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h2>blue.bin 回放</h2>
+              <small>保留文件调试入口</small>
+            </div>
+          </div>
+          <div class="section stack">
+            <div class="drop" id="drop">拖入 blue.bin，或点击选择快照回放</div>
+            <input id="fileInput" type="file" accept=".bin,application/octet-stream" hidden>
+            <div class="control-grid">
+              <button id="btnFetch">读取 ./blue.bin</button>
+              <button id="btnPoll">轮询 ./blue.bin</button>
+              <button id="btnPickLive">选择文件实时轮询</button>
+              <button id="btnStopFile" disabled>停止轮询</button>
+            </div>
+            <div class="row">
+              <button id="btnReplay">播放回放</button>
+              <button id="btnPrev">上一帧</button>
+              <button id="btnNext">下一帧</button>
+            </div>
+            <label>回放帧率 <span id="replayRateLabel">60 fps</span>
+              <input id="replayRate" type="range" min="1" max="120" step="1" value="60">
+            </label>
+            <input id="timeline" type="range" min="0" max="0" value="0" step="1">
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h2>FPGA 状态寄存器</h2>
+              <small>param_regs.v 镜像</small>
+            </div>
+          </div>
+          <div class="section stack">
+            <label class="checkbox">
+              <input id="strictPix" type="checkbox" checked>
+              <span>逐灯 RGB 像素帧仅在 mode=19 显示（严格 FPGA）。关闭后，收到 AA 12 RGB 帧会立即作为外部灯面预览。</span>
+            </label>
+            <label class="checkbox">
+              <input id="freeze" type="checkbox">
+              <span>冻结动画计数器（相当于暂时停住页面显示，不改 FPGA 寄存器）。</span>
+            </label>
+            <div class="kv" id="stateGrid"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h2>协议计数</h2>
+              <small>cmd_parser.v FSM</small>
+            </div>
+          </div>
+          <div class="section">
+            <div class="kv" id="statsGrid"></div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="panel log-panel">
+        <div class="section-head">
+          <div>
+            <h2>帧日志</h2>
+            <small>最近 260 帧，HEX 与命令解释同步显示</small>
+          </div>
+          <button id="btnClearLog">清空日志</button>
+        </div>
+        <div class="log-list" id="logList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const CLK_HZ = 50_000_000;
+    const LED_NUM = 8;
+    const PARSER_TIMEOUT_MS = 250;
+    const MODE_NAMES = [
+      "关灯", "固定颜色", "白光", "呼吸", "闪烁", "慢闪", "单点流水", "拖尾流水",
+      "往返扫描", "逐个点亮", "奇偶追逐", "进度条", "静态彩虹", "流动彩虹",
+      "彩虹呼吸", "星光", "火焰", "自动展示", "重力液面", "外部逐灯"
+    ];
+    const COLOR_TABLE = [
+      [255,0,0], [0,255,0], [0,0,255], [255,255,255],
+      [255,32,128], [255,192,0], [0,255,255], [128,0,255],
+      [255,64,0], [255,176,96], [64,160,255], [128,255,0],
+      [255,16,64], [0,128,255], [255,208,0], [160,96,255]
+    ];
+    const COLOR_NAMES = ["红", "绿", "蓝", "白", "粉", "黄", "青", "紫", "橙", "暖白", "冰蓝", "青柠", "玫红", "湖蓝", "金", "柔紫", "自定义"];
+    const CMD_NAMES = {
+      0x01: "设置模式", 0x02: "预设颜色", 0x03: "自定义 RGB", 0x04: "亮度",
+      0x05: "速度", 0x06: "方向", 0x07: "播放", 0x08: "清屏", 0x09: "音乐强度",
+      0x0A: "姿态", 0x0B: "场景", 0x0C: "自动展示", 0x0D: "恢复默认"
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v, lo = 0, hi = 255) => Math.max(lo, Math.min(hi, v));
+    const hex2 = (v) => (v & 255).toString(16).toUpperCase().padStart(2, "0");
+    const rgbHex = ([r, g, b]) => "#" + hex2(r) + hex2(g) + hex2(b);
+    const byteHex = (arr) => Array.from(arr, hex2).join(" ");
+
+    function scale8(x, s) {
+      x &= 255; s &= 255;
+      return s === 255 ? x : ((x * s) >> 8);
+    }
+
+    function colorTable(sel) {
+      return COLOR_TABLE[sel] || COLOR_TABLE[0];
+    }
+
+    function wheel(pos) {
+      pos &= 255;
+      if (pos < 85) return [255 - pos * 3, pos * 3, 0];
+      if (pos < 170) {
+        const p = pos - 85;
+        return [0, 255 - p * 3, p * 3];
+      }
+      const p = pos - 170;
+      return [p * 3, 0, 255 - p * 3];
+    }
+
+    function palette(t) {
+      t = clamp(t | 0);
+      let pr = t > 96 ? (t - 96) << 1 : 0;
+      if (pr > 255) pr = 255;
+      let pg = t < 128 ? t << 1 : (255 - t) << 1;
+      if (pg > 255) pg = 255;
+      let pb = t < 128 ? (128 - t) << 1 : 0;
+      if (pb > 255) pb = 255;
+      const vb = 40 + Math.floor((t * 215) / 255);
+      pr = Math.floor((pr * vb) / 255);
+      pg = Math.floor((pg * vb) / 255);
+      pb = Math.floor((pb * vb) / 255);
+      return [pr & 255, pg & 255, pb & 255];
+    }
+
+    class ParamRegs {
+      constructor() { this.setDefaults(); this.clearEn = 0; this.cmdValid = 0; this.extRgb = this.blankRgb(); }
+      blankRgb() {
+        return Array.from({ length: LED_NUM }, () => [0, 0, 0]);
+      }
+      setDefaults() {
+        this.mode = 1;
+        this.colorSel = 0;
+        this.customR = 255;
+        this.customG = 0;
+        this.customB = 0;
+        this.brightness = 96;
+        this.speed = 128;
+        this.direction = 0;
+        this.playEn = 1;
+        this.clearEn = 0;
+        this.musicLevel = 0;
+        this.sensorX = 128;
+        this.sensorY = 128;
+        this.autoEn = 0;
+      }
+      reset() {
+        this.setDefaults();
+        this.cmdValid = 0;
+        this.extRgb = this.blankRgb();
+      }
+      applyCommand(cmd, d1, d2, d3) {
+        this.cmdValid = 1;
+        this.clearEn = 0;
+        switch (cmd) {
+          case 0x01:
+            this.mode = d1 & 31;
+            this.autoEn = this.mode === 17 ? 1 : 0;
+            break;
+          case 0x02: this.colorSel = d1 & 31; break;
+          case 0x03:
+            this.customR = d1; this.customG = d2; this.customB = d3; this.colorSel = 16;
+            break;
+          case 0x04: this.brightness = d1; break;
+          case 0x05: this.speed = d1; break;
+          case 0x06: this.direction = d1 & 1; break;
+          case 0x07: this.playEn = d1 & 1; break;
+          case 0x08:
+            this.clearEn = 1;
+            this.mode = 0;
+            this.autoEn = 0;
+            this.extRgb = this.blankRgb();
+            break;
+          case 0x09: this.musicLevel = d1; break;
+          case 0x0A:
+            this.sensorX = d1;
+            this.sensorY = d2;
+            break;
+          case 0x0B:
+            if (d1 === 0) { this.mode = 3; this.colorSel = 9; this.brightness = 40; this.speed = 60; this.playEn = 1; this.autoEn = 0; }
+            else if (d1 === 1) { this.mode = 2; this.colorSel = 3; this.brightness = 128; this.speed = 128; this.playEn = 1; this.autoEn = 0; }
+            else if (d1 === 2) { this.mode = 13; this.brightness = 160; this.speed = 220; this.playEn = 1; this.autoEn = 0; }
+            else if (d1 === 3) { this.mode = 4; this.brightness = 200; this.speed = 200; this.playEn = 1; this.autoEn = 0; }
+            else if (d1 === 4) { this.mode = 3; this.colorSel = 4; this.brightness = 90; this.speed = 80; this.playEn = 1; this.autoEn = 0; }
+            else if (d1 === 5) { this.mode = 17; this.brightness = 128; this.speed = 150; this.playEn = 1; this.autoEn = 1; }
+            break;
+          case 0x0C: this.autoEn = d1 & 1; break;
+          case 0x0D:
+            this.setDefaults();
+            this.extRgb = this.blankRgb();
+            break;
+          default: break;
+        }
+      }
+      applyRgb(colors) {
+        this.clearEn = 0;
+        this.cmdValid = 0;
+        this.extRgb = this.blankRgb();
+        for (let i = 0; i < LED_NUM; i++) {
+          const c = colors[i] || [0, 0, 0];
+          this.extRgb[i] = [c[0] & 255, c[1] & 255, c[2] & 255];
+        }
+      }
+    }
+
+    class EffectEngine {
+      constructor() { this.reset(); }
+      reset() {
+        this.flowCnt = 0; this.breathCnt = 0; this.rainbowCnt = 0; this.blinkCnt = 0; this.slowCnt = 0; this.autoCnt = 0;
+        this.flowPos = 0; this.pingPos = 0; this.pingDir = 1;
+        this.breathValue = 0; this.breathDir = 1;
+        this.rainbowPhase = 0; this.blinkFlag = 1; this.slowFlag = 1;
+        this.autoIdx = 1; this.lfsr = 0xACE1;
+      }
+      thresholds(speed) {
+        switch ((speed >> 6) & 3) {
+          case 0: return { flow: 12_000_000, breath: 200_000, rainbow: 600_000, blink: 16_000_000 };
+          case 1: return { flow: 6_000_000, breath: 120_000, rainbow: 300_000, blink: 8_000_000 };
+          case 2: return { flow: 2_500_000, breath: 60_000, rainbow: 150_000, blink: 4_000_000 };
+          default: return { flow: 1_000_000, breath: 30_000, rainbow: 80_000, blink: 2_000_000 };
+        }
+      }
+      tick(regs, hwTicks) {
+        if (!regs.playEn || hwTicks <= 0) return;
+        const maxTicks = Math.min(hwTicks, CLK_HZ * 0.24);
+        const t = this.thresholds(regs.speed);
+        const stepMany = (name, max, fn) => {
+          this[name] += maxTicks;
+          const n = Math.floor(this[name] / max);
+          this[name] %= max;
+          for (let i = 0; i < n; i++) fn();
+        };
+
+        stepMany("flowCnt", t.flow, () => {
+          this.flowPos = (this.flowPos + 1) & 7;
+          if (this.pingDir) {
+            if (this.pingPos === 7) { this.pingDir = 0; this.pingPos = 6; }
+            else this.pingPos = (this.pingPos + 1) & 7;
+          } else {
+            if (this.pingPos === 0) { this.pingDir = 1; this.pingPos = 1; }
+            else this.pingPos = (this.pingPos - 1) & 7;
+          }
+          const bit = ((this.lfsr >> 15) ^ (this.lfsr >> 13) ^ (this.lfsr >> 12) ^ (this.lfsr >> 10)) & 1;
+          this.lfsr = ((this.lfsr << 1) | bit) & 0xFFFF;
+        });
+        stepMany("breathCnt", t.breath, () => {
+          if (this.breathDir) {
+            if (this.breathValue === 255) { this.breathDir = 0; this.breathValue = 254; }
+            else this.breathValue = (this.breathValue + 1) & 255;
+          } else {
+            if (this.breathValue === 0) { this.breathDir = 1; this.breathValue = 1; }
+            else this.breathValue = (this.breathValue - 1) & 255;
+          }
+        });
+        stepMany("rainbowCnt", t.rainbow, () => { this.rainbowPhase = (this.rainbowPhase + 1) & 255; });
+        stepMany("blinkCnt", t.blink, () => { this.blinkFlag ^= 1; });
+        stepMany("slowCnt", t.blink << 2, () => { this.slowFlag ^= 1; });
+        stepMany("autoCnt", 150_000_000, () => { this.autoIdx = this.autoIdx >= 16 ? 1 : this.autoIdx + 1; });
+      }
+      effectiveMode(regs, forcePixelPreview) {
+        if (forcePixelPreview) return 19;
+        if (regs.mode === 17 || regs.autoEn) return this.autoIdx;
+        return regs.mode;
+      }
+      render(regs, forcePixelPreview) {
+        const out = Array.from({ length: LED_NUM }, () => [0, 0, 0]);
+        const base = regs.colorSel === 16 ? [regs.customR, regs.customG, regs.customB] : colorTable(regs.colorSel);
+        const brightEff = regs.musicLevel !== 0 ? scale8(regs.brightness, regs.musicLevel) : regs.brightness;
+        const s = (r, g, b) => [scale8(r, brightEff), scale8(g, brightEff), scale8(b, brightEff)];
+        const mode = this.effectiveMode(regs, forcePixelPreview);
+        const [baseR, baseG, baseB] = base;
+
+        switch (mode) {
+          case 0:
+            break;
+          case 1: {
+            const c = s(baseR, baseG, baseB);
+            for (let i = 0; i < LED_NUM; i++) out[i] = c.slice();
+            break;
+          }
+          case 2: {
+            const w = scale8(255, brightEff);
+            for (let i = 0; i < LED_NUM; i++) out[i] = [w, w, w];
+            break;
+          }
+          case 3: {
+            const c = [
+              scale8(scale8(baseR, this.breathValue), brightEff),
+              scale8(scale8(baseG, this.breathValue), brightEff),
+              scale8(scale8(baseB, this.breathValue), brightEff)
+            ];
+            for (let i = 0; i < LED_NUM; i++) out[i] = c.slice();
+            break;
+          }
+          case 4: {
+            const c = this.blinkFlag ? s(baseR, baseG, baseB) : [0, 0, 0];
+            for (let i = 0; i < LED_NUM; i++) out[i] = c.slice();
+            break;
+          }
+          case 5: {
+            const c = this.slowFlag ? s(baseR, baseG, baseB) : [0, 0, 0];
+            for (let i = 0; i < LED_NUM; i++) out[i] = c.slice();
+            break;
+          }
+          case 6: {
+            const p = regs.direction ? 7 - this.flowPos : this.flowPos;
+            out[p] = s(baseR, baseG, baseB);
+            break;
+          }
+          case 7: {
+            const p = regs.direction ? 7 - this.flowPos : this.flowPos;
+            out[p] = s(baseR, baseG, baseB);
+            out[(p - 1) & 7] = s(scale8(baseR, 100), scale8(baseG, 100), scale8(baseB, 100));
+            out[(p - 2) & 7] = s(scale8(baseR, 35), scale8(baseG, 35), scale8(baseB, 35));
+            break;
+          }
+          case 8:
+            out[this.pingPos] = s(baseR, baseG, baseB);
+            break;
+          case 9:
+            for (let i = 0; i < LED_NUM; i++) if (i <= this.flowPos) out[i] = s(baseR, baseG, baseB);
+            break;
+          case 10:
+            for (let i = 0; i < LED_NUM; i++) if ((i & 1) === this.blinkFlag) out[i] = s(baseR, baseG, baseB);
+            break;
+          case 11:
+            for (let i = 0; i < LED_NUM; i++) if (i <= (regs.brightness >> 5)) out[i] = s(baseR, baseG, baseB);
+            break;
+          case 12:
+            for (let i = 0; i < LED_NUM; i++) {
+              const c = wheel(i * 32);
+              out[i] = [scale8(c[0], brightEff), scale8(c[1], brightEff), scale8(c[2], brightEff)];
+            }
+            break;
+          case 13:
+            for (let i = 0; i < LED_NUM; i++) {
+              const c = wheel(this.rainbowPhase + i * 32);
+              out[i] = [scale8(c[0], brightEff), scale8(c[1], brightEff), scale8(c[2], brightEff)];
+            }
+            break;
+          case 14:
+            for (let i = 0; i < LED_NUM; i++) {
+              const c = wheel(this.rainbowPhase + i * 32);
+              out[i] = [
+                scale8(scale8(c[0], this.breathValue), brightEff),
+                scale8(scale8(c[1], this.breathValue), brightEff),
+                scale8(scale8(c[2], this.breathValue), brightEff)
+              ];
+            }
+            break;
+          case 15:
+            for (let i = 0; i < LED_NUM; i++) if ((this.lfsr >> i) & 1) out[i] = s(baseR, baseG, baseB);
+            break;
+          case 16:
+            for (let i = 0; i < LED_NUM; i++) out[i] = [scale8(255, brightEff), scale8(((this.lfsr >> i) & 7) << 5, brightEff), 0];
+            break;
+          case 19:
+            for (let i = 0; i < LED_NUM; i++) out[i] = (regs.extRgb[i] || [0, 0, 0]).slice();
+            break;
+          default:
+            break;
+        }
+        return out;
+      }
+    }
+
+    class CmdParser {
+      constructor() { this.reset(); }
+      reset() {
+        this.state = 0;
+        this.cmd = 0; this.d1 = 0; this.d2 = 0; this.d3 = 0;
+        this.rgbCnt = 0;
+        this.rgbBuf = Array(24).fill(0);
+        this.lastByteAt = 0;
+      }
+      feed(bytes, onFrame, onError) {
+        for (const rx of bytes) {
+          const now = performance.now();
+          if (this.state !== 0 && this.lastByteAt && now - this.lastByteAt > PARSER_TIMEOUT_MS) {
+            this.reset();
+            onError("timeout");
+          }
+          this.lastByteAt = now;
+          switch (this.state) {
+            case 0:
+              if (rx === 0xAA) this.state = 1;
+              break;
+            case 1:
+              this.cmd = rx;
+              if (rx === 0x12) { this.rgbCnt = 0; this.state = 6; }
+              else this.state = 2;
+              break;
+            case 2:
+              this.d1 = rx; this.state = 3; break;
+            case 3:
+              this.d2 = rx; this.state = 4; break;
+            case 4:
+              this.d3 = rx; this.state = 5; break;
+            case 5:
+              if (rx === 0x55) onFrame({ type: "cmd", cmd: this.cmd, d1: this.d1, d2: this.d2, d3: this.d3 });
+              else onError(rx);
+              this.state = rx === 0xAA ? 1 : 0;
+              break;
+            case 6:
+              this.rgbBuf[this.rgbCnt] = rx;
+              if (this.rgbCnt === 23) this.state = 7;
+              else this.rgbCnt++;
+              break;
+            case 7:
+              if (rx === 0x55) {
+                const colors = [];
+                for (let i = 0; i < LED_NUM; i++) colors.push([
+                  this.rgbBuf[i * 3] || 0,
+                  this.rgbBuf[i * 3 + 1] || 0,
+                  this.rgbBuf[i * 3 + 2] || 0
+                ]);
+                onFrame({ type: "rgb", colors });
+              }
+              else onError(rx);
+              this.state = rx === 0xAA ? 1 : 0;
+              break;
+            default:
+              this.state = 0;
+          }
+        }
+      }
+    }
+
+    const app = {
+      regs: new ParamRegs(),
+      engine: new EffectEngine(),
+      parser: new CmdParser(),
+      frames: [],
+      log: [],
+      captureChunks: [],
+      replayIndex: 0,
+      replayTimer: null,
+      filePollTimer: null,
+      httpPollOffset: 0,
+      handlePollOffset: 0,
+      fileHandle: null,
+      serialPort: null,
+      serialReader: null,
+      serialActive: false,
+      lastFrameType: "",
+      lastFrameHex: "--",
+      lastDesc: "尚未收到帧",
+      source: "等待输入",
+      colors: Array.from({ length: LED_NUM }, () => [0, 0, 0]),
+      stats: { bytes: 0, cmd: 0, pix: 0, err: 0, total: 0 }
+    };
+
+    function frameBytes(frame) {
+      if (frame.type === "rgb") return [0xAA, 0x12, ...frame.colors.flat(), 0x55];
+      return [0xAA, frame.cmd, frame.d1, frame.d2, frame.d3, 0x55];
+    }
+
+    function describeFrame(frame) {
+      if (frame.type === "rgb") return `RGB pixel frame = [${frame.colors.map((c) => `(${c[0]},${c[1]},${c[2]})`).join(" ")}]`;
+      const name = CMD_NAMES[frame.cmd] || "未知命令";
+      if (frame.cmd === 0x01) return `${name}: mode=${frame.d1} ${MODE_NAMES[frame.d1] || ""}`;
+      if (frame.cmd === 0x02) return `${name}: color=${frame.d1} ${COLOR_NAMES[frame.d1] || ""}`;
+      if (frame.cmd === 0x03) return `${name}: RGB(${frame.d1}, ${frame.d2}, ${frame.d3})`;
+      if (frame.cmd === 0x04) return `${name}: brightness=${frame.d1}`;
+      if (frame.cmd === 0x05) return `${name}: speed=${frame.d1}`;
+      if (frame.cmd === 0x06) return `${name}: direction=${frame.d1 & 1}`;
+      if (frame.cmd === 0x07) return `${name}: play_en=${frame.d1 & 1}`;
+      if (frame.cmd === 0x09) return `${name}: music_level=${frame.d1}`;
+      if (frame.cmd === 0x0A) return `${name}: sensor=(${frame.d1}, ${frame.d2})`;
+      if (frame.cmd === 0x0B) return `${name}: scene_id=${frame.d1}`;
+      if (frame.cmd === 0x0C) return `${name}: auto_en=${frame.d1 & 1}`;
+      if (frame.cmd === 0x0D) return `${name}: set_defaults`;
+      return `${name}: D1=${frame.d1} D2=${frame.d2} D3=${frame.d3}`;
+    }
+
+    function applyFrame(frame, origin = "live", store = true, renderNow = true) {
+      const bytes = frameBytes(frame);
+      app.lastFrameType = frame.type;
+      app.lastFrameHex = byteHex(bytes);
+      app.lastDesc = describeFrame(frame);
+      app.stats.total++;
+      if (frame.type === "rgb") {
+        app.stats.pix++;
+        app.regs.applyRgb(frame.colors);
+      } else {
+        app.stats.cmd++;
+        app.regs.applyCommand(frame.cmd, frame.d1, frame.d2, frame.d3);
+      }
+      if (store) {
+        app.frames.push(frame);
+        app.replayIndex = app.frames.length - 1;
+        $("timeline").max = Math.max(0, app.frames.length - 1);
+        $("timeline").value = app.replayIndex;
+      }
+      pushLog(frame, origin, renderNow);
+      if (renderNow) updateUi();
+    }
+
+    function pushLog(frame, origin, renderNow = true) {
+      const item = {
+        idx: app.stats.total,
+        origin,
+        hex: byteHex(frameBytes(frame)),
+        desc: describeFrame(frame),
+        active: true
+      };
+      app.log.forEach((x) => { x.active = false; });
+      app.log.push(item);
+      if (app.log.length > 260) app.log.shift();
+      if (renderNow) renderLog();
+    }
+
+    function renderLog() {
+      const html = app.log.map((l) => `
+        <div class="log-line ${l.active ? "active" : ""}">
+          <span class="idx">#${l.idx} ${l.origin}</span>
+          <span class="hex">${l.hex}</span>
+          <span class="desc">${l.desc}</span>
+        </div>
+      `).join("");
+      $("logList").innerHTML = html || `<div class="hint" style="padding:12px">等待串口或文件输入。</div>`;
+      $("logList").scrollTop = $("logList").scrollHeight;
+    }
+
+    function feedBytes(bytes, origin) {
+      if (!bytes || bytes.length === 0) return;
+      const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+      app.stats.bytes += u8.length;
+      app.captureChunks.push(new Uint8Array(u8));
+      const parsed = [];
+      let errors = 0;
+      app.parser.feed(u8, (frame) => parsed.push(frame), () => { errors++; });
+      app.stats.err += errors;
+      for (const frame of parsed) applyFrame(frame, origin, true, false);
+      if (parsed.length || errors) {
+        renderLog();
+        updateUi();
+      }
+    }
+
+    function parseSnapshot(buffer, origin) {
+      resetRuntime(false);
+      app.source = origin;
+      feedBytes(new Uint8Array(buffer), origin);
+      if (app.frames.length) {
+        rebuildToIndex(app.frames.length - 1);
+        $("timeline").value = app.frames.length - 1;
+      }
+      updateUi();
+    }
+
+    function rebuildToIndex(idx) {
+      idx = clamp(idx | 0, 0, Math.max(0, app.frames.length - 1));
+      const savedFrames = app.frames.slice();
+      const savedLog = app.log.slice();
+      const savedStats = { ...app.stats };
+      const savedSource = app.source;
+      app.regs.reset();
+      app.engine.reset();
+      app.parser.reset();
+      app.replayIndex = idx;
+      for (let i = 0; i <= idx; i++) {
+        const f = savedFrames[i];
+        if (f.type === "rgb") app.regs.applyRgb(f.colors);
+        else app.regs.applyCommand(f.cmd, f.d1, f.d2, f.d3);
+        app.lastFrameType = f.type;
+        app.lastFrameHex = byteHex(frameBytes(f));
+        app.lastDesc = describeFrame(f);
+      }
+      app.frames = savedFrames;
+      app.log = savedLog;
+      app.stats = savedStats;
+      app.source = savedSource;
+      $("timeline").value = idx;
+      updateUi();
+    }
+
+    function resetRuntime(clearFrames = true) {
+      stopReplay();
+      app.regs.reset();
+      app.engine.reset();
+      app.parser.reset();
+      app.lastFrameType = "";
+      app.lastFrameHex = "--";
+      app.lastDesc = "尚未收到帧";
+      app.stats = { bytes: 0, cmd: 0, pix: 0, err: 0, total: 0 };
+      app.captureChunks = [];
+      if (clearFrames) {
+        app.frames = [];
+        app.log = [];
+        app.replayIndex = 0;
+        $("timeline").max = 0;
+        $("timeline").value = 0;
+        renderLog();
+      }
+      updateUi();
+    }
+
+    async function connectSerial() {
+      if (!("serial" in navigator)) {
+        alert("当前浏览器不支持 Web Serial。请用 Chrome 或 Edge，并通过 http://localhost 打开。");
+        return;
+      }
+      try {
+        app.serialPort = await navigator.serial.requestPort();
+        await app.serialPort.open({ baudRate: Number($("baud").value) || 115200 });
+        app.serialActive = true;
+        app.source = "串口实时";
+        $("btnSerial").disabled = true;
+        $("btnDisconnect").disabled = false;
+        updateUi();
+        readSerialLoop();
+      } catch (err) {
+        console.error(err);
+        alert("串口连接失败：" + err.message);
+      }
+    }
+
+    async function readSerialLoop() {
+      try {
+        while (app.serialPort && app.serialPort.readable && app.serialActive) {
+          app.serialReader = app.serialPort.readable.getReader();
+          try {
+            for (;;) {
+              const { value, done } = await app.serialReader.read();
+              if (done || !app.serialActive) break;
+              if (value) feedBytes(value, "COM");
+            }
+          } finally {
+            app.serialReader.releaseLock();
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        app.source = "串口断开";
+      } finally {
+        await disconnectSerial(false);
+      }
+    }
+
+    async function disconnectSerial(closePort = true) {
+      app.serialActive = false;
+      try { if (app.serialReader) await app.serialReader.cancel(); } catch (_) {}
+      if (closePort && app.serialPort) {
+        try { await app.serialPort.close(); } catch (_) {}
+      }
+      app.serialPort = null;
+      app.serialReader = null;
+      $("btnSerial").disabled = false;
+      $("btnDisconnect").disabled = true;
+      updateUi();
+    }
+
+    async function fetchBlueBinSnapshot() {
+      try {
+        const res = await fetch("blue.bin?ts=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        parseSnapshot(await res.arrayBuffer(), "./blue.bin");
+      } catch (err) {
+        alert("读取 ./blue.bin 失败。请确认通过本地服务打开页面，且文件在同一目录。\n" + err.message);
+      }
+    }
+
+    async function startHttpPoll() {
+      stopFilePoll();
+      resetRuntime(true);
+      app.httpPollOffset = 0;
+      app.source = "HTTP 轮询 blue.bin";
+      const poll = async () => {
+        try {
+          const res = await fetch("blue.bin?ts=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const buf = await res.arrayBuffer();
+          const u8 = new Uint8Array(buf);
+          if (u8.length < app.httpPollOffset) {
+            app.httpPollOffset = 0;
+            app.parser.reset();
+          }
+          if (u8.length > app.httpPollOffset) {
+            feedBytes(u8.slice(app.httpPollOffset), "bin");
+            app.httpPollOffset = u8.length;
+          }
+        } catch (err) {
+          app.source = "blue.bin 轮询失败";
+          console.error(err);
+          updateUi();
+        }
+      };
+      await poll();
+      app.filePollTimer = setInterval(poll, 80);
+      $("btnStopFile").disabled = false;
+      $("btnPoll").textContent = "正在轮询";
+      updateUi();
+    }
+
+    async function pickLiveFile() {
+      if (!window.showOpenFilePicker) {
+        alert("当前浏览器不支持实时文件句柄。可以拖入 blue.bin 做快照回放，或用 HTTP 轮询 ./blue.bin。");
+        return;
+      }
+      try {
+        const [handle] = await showOpenFilePicker({
+          types: [{ description: "Binary", accept: { "application/octet-stream": [".bin"] } }]
+        });
+        stopFilePoll();
+        resetRuntime(true);
+        app.fileHandle = handle;
+        app.handlePollOffset = 0;
+        app.source = "文件句柄轮询";
+        const poll = async () => {
+          const file = await app.fileHandle.getFile();
+          if (file.size < app.handlePollOffset) {
+            app.handlePollOffset = 0;
+            app.parser.reset();
+          }
+          if (file.size > app.handlePollOffset) {
+            const buf = await file.slice(app.handlePollOffset).arrayBuffer();
+            feedBytes(new Uint8Array(buf), "file");
+            app.handlePollOffset = file.size;
+          }
+        };
+        await poll();
+        app.filePollTimer = setInterval(() => poll().catch(console.error), 80);
+        $("btnStopFile").disabled = false;
+        updateUi();
+      } catch (err) {
+        if (err.name !== "AbortError") alert("选择文件失败：" + err.message);
+      }
+    }
+
+    function stopFilePoll() {
+      if (app.filePollTimer) clearInterval(app.filePollTimer);
+      app.filePollTimer = null;
+      app.fileHandle = null;
+      $("btnStopFile").disabled = true;
+      $("btnPoll").textContent = "轮询 ./blue.bin";
+      updateUi();
+    }
+
+    async function loadFile(file) {
+      parseSnapshot(await file.arrayBuffer(), file.name || "文件");
+    }
+
+    function startReplay() {
+      if (!app.frames.length) return;
+      if (app.replayTimer) { stopReplay(); return; }
+      $("btnReplay").textContent = "停止回放";
+      const run = () => {
+        if (!app.frames.length) return;
+        rebuildToIndex(app.replayIndex);
+        app.replayIndex = app.replayIndex >= app.frames.length - 1 ? 0 : app.replayIndex + 1;
+      };
+      run();
+      app.replayTimer = setInterval(run, 1000 / Number($("replayRate").value));
+    }
+
+    function stopReplay() {
+      if (app.replayTimer) clearInterval(app.replayTimer);
+      app.replayTimer = null;
+      $("btnReplay").textContent = "播放回放";
+    }
+
+    function exportCapture() {
+      const size = app.captureChunks.reduce((n, c) => n + c.length, 0);
+      if (!size) return;
+      const out = new Uint8Array(size);
+      let off = 0;
+      for (const c of app.captureChunks) { out.set(c, off); off += c.length; }
+      const blob = new Blob([out], { type: "application/octet-stream" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "blue_capture.bin";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function updateUi() {
+      $("serialDot").className = "dot" + (app.serialActive ? " on" : "");
+      $("serialState").textContent = app.serialActive ? "串口已连接" : "串口未连接";
+      $("sourceDot").className = "dot " + (app.stats.total ? "on" : "warn");
+      $("sourceState").textContent = app.source;
+      $("lastFrame").textContent = app.lastDesc;
+      $("lastHex").textContent = app.lastFrameHex;
+      const forcePix = !$("strictPix").checked && app.lastFrameType === "rgb" && app.regs.mode !== 19;
+      const effMode = app.engine.effectiveMode(app.regs, forcePix);
+      $("effectiveMode").textContent = `eff_mode ${effMode} ${MODE_NAMES[effMode] || ""}${forcePix ? "（预览）" : ""}`;
+      $("replayRateLabel").textContent = `${$("replayRate").value} fps`;
+
+      const regs = app.regs;
+      const colorName = regs.colorSel === 16 ? `RGB(${regs.customR},${regs.customG},${regs.customB})` : `${regs.colorSel} ${COLOR_NAMES[regs.colorSel] || ""}`;
+      const stateRows = [
+        ["mode", `${regs.mode} ${MODE_NAMES[regs.mode] || ""}`],
+        ["color_sel", colorName],
+        ["brightness", regs.brightness],
+        ["speed", `${regs.speed} / 档 ${(regs.speed >> 6) & 3}`],
+        ["direction", regs.direction],
+        ["play_en", regs.playEn],
+        ["auto_en", regs.autoEn],
+        ["music_level", regs.musicLevel],
+        ["sensor", `${regs.sensorX}, ${regs.sensorY}`],
+        ["ext_rgb", regs.extRgb.map((c) => `#${hex2(c[0])}${hex2(c[1])}${hex2(c[2])}`).join(" ")]
+      ];
+      $("stateGrid").innerHTML = stateRows.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+
+      const statsRows = [
+        ["bytes", app.stats.bytes],
+        ["frames", app.stats.total],
+        ["cmd", app.stats.cmd],
+        ["pix", app.stats.pix],
+        ["errors", app.stats.err],
+        ["history", app.frames.length]
+      ];
+      $("statsGrid").innerHTML = statsRows.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+      renderLedChips(app.colors);
+    }
+
+    const canvas = $("ledCanvas");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const physical = [
+      { idx: 4, label: "5", col: 0, row: 0 }, { idx: 5, label: "6", col: 1, row: 0 },
+      { idx: 6, label: "7", col: 2, row: 0 }, { idx: 7, label: "8", col: 3, row: 0 },
+      { idx: 3, label: "4", col: 0, row: 1 }, { idx: 2, label: "3", col: 1, row: 1 },
+      { idx: 1, label: "2", col: 2, row: 1 }, { idx: 0, label: "1", col: 3, row: 1 }
+    ];
+
+    function resizeCanvas() {
+      const box = $("canvasWrap").getBoundingClientRect();
+      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      const w = Math.max(420, Math.floor(box.width));
+      const h = Math.max(420, Math.floor(box.height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      return { w, h };
+    }
+
+    function roundRectPath(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    function drawPreview(colors) {
+      const { w, h } = resizeCanvas();
+      ctx.clearRect(0, 0, w, h);
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, "#0c1118");
+      bg.addColorStop(1, "#06080c");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const boardW = Math.min(w * .86, 860);
+      const boardH = Math.min(h * .66, 360);
+      const bx = (w - boardW) / 2;
+      const by = (h - boardH) / 2 + 12;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,.5)";
+      ctx.shadowBlur = 38;
+      ctx.shadowOffsetY = 22;
+      roundRectPath(ctx, bx, by, boardW, boardH, 22);
+      const board = ctx.createLinearGradient(bx, by, bx, by + boardH);
+      board.addColorStop(0, "#18212c");
+      board.addColorStop(.55, "#101821");
+      board.addColorStop(1, "#0b1118");
+      ctx.fillStyle = board;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      roundRectPath(ctx, bx + 12, by + 12, boardW - 24, boardH - 24, 16);
+      ctx.strokeStyle = "rgba(255,255,255,.07)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      const padX = boardW * .14;
+      const rowY = [by + boardH * .34, by + boardH * .70];
+      const colX = [0, 1, 2, 3].map((i) => bx + padX + i * ((boardW - padX * 2) / 3));
+      const ledR = Math.max(28, Math.min(54, boardW / 13));
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(172, 126, 67, .32)";
+      ctx.lineWidth = Math.max(2, ledR * .07);
+      for (const item of physical) {
+        const x = colX[item.col];
+        const y = rowY[item.row];
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(w / 2, by + boardH * .52);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      drawConnector(bx + boardW - 70, by + boardH * .5, ledR);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (const item of physical) {
+        const [r, g, b] = colors[item.idx] || [0, 0, 0];
+        const lum = (r * 30 + g * 59 + b * 11) / 100;
+        if (lum > 2) {
+          const x = colX[item.col];
+          const y = rowY[item.row];
+          const alpha = Math.min(.88, .2 + lum / 310);
+          const glow = ctx.createRadialGradient(x, y, ledR * .2, x, y, ledR * 3.2);
+          glow.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
+          glow.addColorStop(.35, `rgba(${r},${g},${b},${alpha * .33})`);
+          glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(x, y, ledR * 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      for (const item of physical) {
+        const x = colX[item.col];
+        const y = rowY[item.row];
+        drawLed(x, y, ledR, colors[item.idx] || [0, 0, 0], item);
+      }
+
+      ctx.fillStyle = "rgba(237,247,255,.72)";
+      ctx.font = "600 13px ui-monospace, Consolas, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("WS2812 x8  GRB latched stream", bx + 28, by + 35);
+      ctx.fillStyle = "rgba(142,160,180,.72)";
+      ctx.font = "12px ui-monospace, Consolas, monospace";
+      ctx.fillText(`flow=${app.engine.flowPos} ping=${app.engine.pingPos} breath=${app.engine.breathValue} phase=${app.engine.rainbowPhase}`, bx + 28, by + boardH - 26);
+    }
+
+    function drawConnector(x, y, r) {
+      ctx.save();
+      roundRectPath(ctx, x, y - r, r * .92, r * 2, 6);
+      ctx.fillStyle = "#1d2732";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.10)";
+      ctx.stroke();
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = "rgba(255, 200, 97, .52)";
+        ctx.fillRect(x + r * .24, y - r * .58 + i * r * .58, r * .44, r * .16);
+      }
+      ctx.fillStyle = "rgba(142,160,180,.72)";
+      ctx.font = "10px ui-monospace, Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("DIN", x + r * .46, y + r * 1.32);
+      ctx.restore();
+    }
+
+    function drawLed(x, y, r, color, item) {
+      const [rr, gg, bb] = color;
+      const lum = (rr * 30 + gg * 59 + bb * 11) / 100;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,.42)";
+      ctx.shadowBlur = r * .35;
+      ctx.shadowOffsetY = r * .18;
+      ctx.fillStyle = "#070a0f";
+      ctx.beginPath();
+      ctx.arc(x, y, r * 1.17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const ring = ctx.createRadialGradient(x - r * .2, y - r * .25, r * .2, x, y, r * 1.12);
+      ring.addColorStop(0, "rgba(255,255,255,.25)");
+      ring.addColorStop(.22, "#2c3541");
+      ring.addColorStop(1, "#111821");
+      ctx.fillStyle = ring;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 1.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      const lens = ctx.createRadialGradient(x - r * .28, y - r * .32, r * .05, x, y, r * .9);
+      if (lum > 2) {
+        const hot = whiteHot(rr, gg, bb);
+        lens.addColorStop(0, `rgb(${hot[0]},${hot[1]},${hot[2]})`);
+        lens.addColorStop(.35, `rgb(${rr},${gg},${bb})`);
+        lens.addColorStop(1, `rgb(${Math.floor(rr * .22)},${Math.floor(gg * .22)},${Math.floor(bb * .22)})`);
+      } else {
+        lens.addColorStop(0, "#303846");
+        lens.addColorStop(.55, "#151c25");
+        lens.addColorStop(1, "#080b10");
+      }
+      ctx.fillStyle = lens;
+      ctx.beginPath();
+      ctx.arc(x, y, r * .78, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = lum > 2 ? "rgba(255,255,255,.26)" : "rgba(255,255,255,.09)";
+      ctx.lineWidth = Math.max(1, r * .045);
+      ctx.beginPath();
+      ctx.arc(x, y, r * .78, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255,255,255,.62)";
+      ctx.beginPath();
+      ctx.ellipse(x - r * .25, y - r * .32, r * .15, r * .08, -0.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.textAlign = "center";
+      ctx.font = `700 ${Math.max(12, r * .35)}px ui-monospace, Consolas, monospace`;
+      ctx.fillStyle = "rgba(237,247,255,.88)";
+      ctx.fillText(item.label, x, y + r * 1.55);
+      ctx.font = `500 ${Math.max(10, r * .22)}px ui-monospace, Consolas, monospace`;
+      ctx.fillStyle = "rgba(142,160,180,.76)";
+      ctx.fillText(`idx${item.idx}`, x, y + r * 1.88);
+    }
+
+    function whiteHot(r, g, b) {
+      const l = (r * 30 + g * 59 + b * 11) / 100;
+      const k = .34 + .44 * (l / 255);
+      return [
+        clamp(Math.round(r + (255 - r) * k)),
+        clamp(Math.round(g + (255 - g) * k)),
+        clamp(Math.round(b + (255 - b) * k))
+      ];
+    }
+
+    function renderLedChips(colors) {
+      $("ledChips").innerHTML = colors.map((c, i) => `
+        <div class="led-chip" style="box-shadow: inset 0 3px 0 ${rgbHex(c)}55">
+          <strong>LED${i} / ${i + 1}</strong>
+          <span>${rgbHex(c)}</span>
+        </div>
+      `).join("");
+    }
+
+    let lastTs = performance.now();
+    function raf(ts) {
+      const dt = Math.max(0, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (!$("freeze").checked) app.engine.tick(app.regs, dt * CLK_HZ);
+      const forcePix = !$("strictPix").checked && app.lastFrameType === "rgb" && app.regs.mode !== 19;
+      app.colors = app.engine.render(app.regs, forcePix);
+      drawPreview(app.colors);
+      renderLedChips(app.colors);
+      requestAnimationFrame(raf);
+    }
+
+    $("btnSerial").addEventListener("click", connectSerial);
+    $("btnDisconnect").addEventListener("click", () => disconnectSerial(true));
+    $("btnReset").addEventListener("click", () => { resetRuntime(true); app.source = "已复位"; updateUi(); });
+    $("btnExport").addEventListener("click", exportCapture);
+    $("btnFetch").addEventListener("click", fetchBlueBinSnapshot);
+    $("btnPoll").addEventListener("click", startHttpPoll);
+    $("btnPickLive").addEventListener("click", pickLiveFile);
+    $("btnStopFile").addEventListener("click", stopFilePoll);
+    $("btnReplay").addEventListener("click", startReplay);
+    $("btnPrev").addEventListener("click", () => rebuildToIndex(app.replayIndex - 1));
+    $("btnNext").addEventListener("click", () => rebuildToIndex(app.replayIndex + 1));
+    $("btnClearLog").addEventListener("click", () => { app.log = []; renderLog(); });
+    $("timeline").addEventListener("input", (e) => rebuildToIndex(Number(e.target.value)));
+    $("replayRate").addEventListener("input", () => {
+      updateUi();
+      if (app.replayTimer) { stopReplay(); startReplay(); }
+    });
+
+    const drop = $("drop");
+    drop.addEventListener("click", () => $("fileInput").click());
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("drag"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault();
+      drop.classList.remove("drag");
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) loadFile(file);
+    });
+    $("fileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) loadFile(file);
+    });
+
+    window.addEventListener("resize", () => drawPreview(app.colors));
+    updateUi();
+    renderLog();
+    requestAnimationFrame(raf);
+  </script>
+</body>
+</html>

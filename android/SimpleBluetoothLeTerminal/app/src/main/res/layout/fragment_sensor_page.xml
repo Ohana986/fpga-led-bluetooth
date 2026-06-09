@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/app_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- 标题卡 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/tech_panel_active"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/sensor_title"
+                style="@style/TechTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/section_innovation"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/sensor_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/tech_chip_offline"
+                android:text="@string/disconnected"
+                android:textColor="@color/appTextPrimary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- 8 灯实时模拟 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/tech_panel"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                style="@style/TechSectionTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/live_preview" />
+
+            <de.kai_morich.simple_bluetooth_le_terminal.LedStripView
+                android:id="@+id/sensor_led"
+                android:layout_width="match_parent"
+                android:layout_height="230dp"
+                android:layout_marginTop="6dp" />
+        </LinearLayout>
+
+        <!-- 传感器读数 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/tech_panel"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/sensor_main"
+                style="@style/TechData"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="--"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/sensor_sub"
+                style="@style/TechBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="--" />
+
+            <!-- 电平/强度条 -->
+            <FrameLayout
+                android:id="@+id/sensor_bar_track"
+                android:layout_width="match_parent"
+                android:layout_height="16dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/tech_input">
+
+                <View
+                    android:id="@+id/sensor_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/tech_button_primary" />
+            </FrameLayout>
+
+            <View
+                android:id="@+id/sensor_color"
+                android:layout_width="match_parent"
+                android:layout_height="34dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/tech_chip_ready"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/touch_options"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/touch_speed_label"
+                    style="@style/TechBody"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/touch_fade_speed" />
+
+                <SeekBar
+                    android:id="@+id/touch_speed"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="100"
+                    android:progress="25" />
+
+                <TextView
+                    style="@style/TechBody"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/touch_gradient_color" />
+
+                <Spinner
+                    android:id="@+id/touch_color_mode"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:entries="@array/touch_gradient_colors" />
+
+                <TextView
+                    style="@style/TechBody"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/touch_gradient_style" />
+
+                <Spinner
+                    android:id="@+id/touch_fade_mode"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:entries="@array/touch_fade_modes" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/sensor_action"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/tech_button_primary"
+                android:text="@string/enable"
+                android:textAllCaps="false"
+                android:textColor="@color/appTextPrimary" />
+        </LinearLayout>
+
+        <!-- 说明 -->
+        <TextView
+            android:id="@+id/sensor_hint"
+            style="@style/TechBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:text="@string/innovation_hint" />
+    </LinearLayout>
+</ScrollView>

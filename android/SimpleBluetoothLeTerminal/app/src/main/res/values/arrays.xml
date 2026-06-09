@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="newline_names">
+        <item>CR+LF</item>
+        <item>LF</item>
+        <item>&lt;none&gt;</item>
+    </string-array>
+    <string-array name="newline_values">
+        <item>
+</item>
+        <item>
+</item>
+        <item></item>
+    </string-array>
+
+    <!-- 灯效模式 0~17，顺序必须与 FPGA rgb_effect_gen case(mode) 一致 -->
+    <string-array name="light_modes">
+        <item>Off</item>
+        <item>Solid</item>
+        <item>White</item>
+        <item>Breath</item>
+        <item>Blink</item>
+        <item>Slow Blink</item>
+        <item>Chase</item>
+        <item>Comet</item>
+        <item>Bounce</item>
+        <item>Fill</item>
+        <item>Odd/Even</item>
+        <item>Bar</item>
+        <item>Rainbow</item>
+        <item>Flow Rainbow</item>
+        <item>Rainbow Breath</item>
+        <item>Starlight</item>
+        <item>Flame</item>
+        <item>Auto</item>
+    </string-array>
+
+    <!-- 预设颜色 0~16，顺序必须与 FPGA color_table 一致 -->
+    <string-array name="light_colors">
+        <item>Red</item>
+        <item>Green</item>
+        <item>Blue</item>
+        <item>White</item>
+        <item>Pink</item>
+        <item>Yellow</item>
+        <item>Cyan</item>
+        <item>Purple</item>
+        <item>Orange</item>
+        <item>Warm</item>
+        <item>Ice</item>
+        <item>Lime</item>
+        <item>Rose</item>
+        <item>Lake</item>
+        <item>Gold</item>
+        <item>Violet</item>
+        <item>Custom</item>
+    </string-array>
+
+    <!-- 情景模式 0~5，顺序必须与 FPGA param_regs C_SCENE 一致 -->
+    <string-array name="light_scenes">
+        <item>Sleep</item>
+        <item>Study</item>
+        <item>Game</item>
+        <item>Party</item>
+        <item>Romance</item>
+        <item>Show</item>
+    </string-array>
+
+    <string-array name="touch_gradient_colors">
+        <item>Cyan to violet</item>
+        <item>White hot flame</item>
+        <item>Rainbow drift</item>
+        <item>Ice glow</item>
+    </string-array>
+
+    <string-array name="touch_fade_modes">
+        <item>Linear</item>
+        <item>Smooth</item>
+        <item>Afterglow</item>
+    </string-array>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#00A8FF</color>
+    <color name="colorPrimaryDark">#07111D</color>
+    <color name="colorAccent">#19C8D2</color>
+
+    <color name="colorRecieveText">#79E26E</color>
+    <color name="colorSendText">#26C6FF</color>
+    <color name="colorStatusText">#FFB84D</color>
+
+    <color name="appBackground">#08111B</color>
+    <color name="appBackgroundDeep">#03080E</color>
+    <color name="appSurface">#101B28</color>
+    <color name="appSurfaceHigh">#162335</color>
+    <color name="appSurfaceSoft">#0C1622</color>
+    <color name="appStroke">#26384F</color>
+    <color name="appStrokeBright">#0CB8FF</color>
+    <color name="appTextPrimary">#F3F8FF</color>
+    <color name="appTextSecondary">#AAB7C9</color>
+    <color name="appTextTertiary">#718198</color>
+    <color name="appBlue">#00A8FF</color>
+    <color name="appCyan">#19C8D2</color>
+    <color name="appGreen">#43D37C</color>
+    <color name="appOrange">#FFAD42</color>
+    <color name="appRed">#FF5C6C</color>
+    <color name="consoleBackground">#050B12</color>
+
+    <color name="quickBackground">@color/appBackground</color>
+    <color name="quickSurface">@color/appSurface</color>
+    <color name="quickSurfaceAlt">@color/appSurfaceHigh</color>
+    <color name="quickStroke">@color/appStroke</color>
+    <color name="quickTextPrimary">@color/appTextPrimary</color>
+    <color name="quickTextSecondary">@color/appTextSecondary</color>
+    <color name="quickBlue">@color/appBlue</color>
+    <color name="quickCyan">@color/appCyan</color>
+    <color name="quickGreen">@color/appGreen</color>
+    <color name="quickOrange">@color/appOrange</color>
+    <color name="quickRed">@color/appRed</color>
+</resources>

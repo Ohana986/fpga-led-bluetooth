@@ -1,0 +1,169 @@
+<resources>
+    <string name="app_name">Simple BLE Terminal</string>
+    <string name="devices">BLE 设备</string>
+    <string name="device_console">设备控制台</string>
+    <string name="device_console_subtitle">扫描、连接并控制 BLE 串口设备</string>
+    <string name="scan">SCAN</string>
+    <string name="stop">STOP</string>
+    <string name="scanning">扫描中</string>
+    <string name="scan_hint">点击 SCAN 刷新附近设备</string>
+    <string name="scan_empty">没有发现 BLE 设备</string>
+    <string name="bluetooth_not_supported">不支持 Bluetooth LE</string>
+    <string name="bluetooth_disabled">Bluetooth 已关闭</string>
+    <string name="initializing">初始化中</string>
+    <string name="unnamed_device">&lt;未命名&gt;</string>
+    <string name="address_label">地址</string>
+    <string name="profile_label">串口 Profile</string>
+    <string name="rssi_label">RSSI</string>
+    <string name="mtu_label">MTU</string>
+    <string name="disconnect">断开</string>
+    <string name="commands">Commands</string>
+    <string name="show_more">查看更多</string>
+    <string name="edit">编辑</string>
+    <string name="get_status">GET STATUS</string>
+    <string name="read_temp">READ TEMP</string>
+    <string name="read_humid">READ HUMID</string>
+    <string name="updated_time">Updated: --:--:--</string>
+    <string name="scroll_for_more">继续向下滚动</string>
+    <string name="dashboard_no_device">请先扫描并选择 BLE 设备打开 Terminal</string>
+    <string name="ready">就绪</string>
+    <string name="connected">已连接</string>
+    <string name="disconnected">未连接</string>
+    <string name="connecting">连接中</string>
+    <string name="not_connected">未连接</string>
+    <string name="connection_failed">连接失败：%s</string>
+    <string name="connection_lost">连接断开：%s</string>
+    <string name="send_failed">发送失败：%s</string>
+    <string name="empty_command">命令为空</string>
+    <string name="tx_blocked">TX 已阻止：未连接</string>
+
+    <string name="bluetooth_permission_title">Bluetooth 权限</string>
+    <string name="bluetooth_permission_grant">App 需要 Bluetooth 权限，请在下一个弹窗中允许。</string>
+    <string name="bluetooth_permission_denied">Bluetooth 权限已被永久拒绝，请在 App 设置中开启 \"%s\" 权限。</string>
+
+    <string name="location_permission_title">位置权限</string>
+    <string name="location_permission_grant">本 App 不使用位置信息，但扫描 Bluetooth LE 设备需要该权限。请在下一个弹窗中允许。</string>
+    <string name="location_permission_denied">未授予位置权限，无法扫描 Bluetooth LE 设备。</string>
+
+    <string name="pairing_request">设备请求 PAIRING\n-> 请完成配对步骤后重新连接</string>
+
+    <string name="terminal_title">Terminal</string>
+    <string name="terminal_subtitle">BLE 串口实时数据流</string>
+    <string name="terminal_console">Console</string>
+    <string name="terminal_input_hint">输入命令</string>
+    <string name="send">发送</string>
+    <string name="clear">清空</string>
+    <string name="newline">换行符</string>
+    <string name="none_value">&lt;无&gt;</string>
+    <string name="hex_mode">HEX 模式</string>
+    <string name="ascii_mode">ASCII</string>
+    <string name="background_notification">后台通知</string>
+    <string name="command_deck">Command Deck</string>
+    <string name="command_deck_subtitle">预设控制与自定义帧</string>
+    <string name="device_control">设备控制</string>
+    <string name="actions">动作</string>
+    <string name="hex_frames">HEX 帧</string>
+    <string name="custom_command">自定义命令</string>
+    <string name="custom">自定义</string>
+    <string name="custom_hex">自定义 HEX</string>
+    <string name="custom_command_hint">文本或 HEX 字节</string>
+    <string name="recent_events">最近事件</string>
+    <string name="no_events_yet">暂无事件</string>
+    <string name="language">语言</string>
+    <string name="language_title">语言</string>
+    <string name="language_system">跟随系统</string>
+    <string name="language_english">English</string>
+    <string name="language_chinese">中文</string>
+    <string name="bluetooth_settings">Bluetooth 设置</string>
+
+    <string name="orientation_lab">Orientation Lab</string>
+    <string name="orientation_subtitle">手机姿态、指南针与倾斜遥测</string>
+    <string name="orientation_starting">启动中</string>
+    <string name="orientation_live">实时</string>
+    <string name="orientation_unavailable">没有可用的姿态传感器</string>
+    <string name="orientation_source_checking">传感器来源：检测中</string>
+    <string name="orientation_source">传感器来源：%s</string>
+    <string name="orientation_rotation_vector">Rotation vector</string>
+    <string name="orientation_geomagnetic_vector">Geomagnetic rotation vector</string>
+    <string name="orientation_accel_magnetic">Accelerometer + magnetometer</string>
+    <string name="orientation_accel_only">Accelerometer tilt only</string>
+    <string name="live_angles">实时角度</string>
+    <string name="raw_sensor_readout">原始传感器读数</string>
+    <string name="azimuth_value">Azimuth\n%.1f deg</string>
+    <string name="pitch_value">Pitch\n%.1f deg</string>
+    <string name="roll_value">Roll\n%.1f deg</string>
+    <string name="accel_value">Accel  X %1$.2f  Y %2$.2f  Z %3$.2f m/s2</string>
+    <string name="vector_value">Vector  A %1$.1f  P %2$.1f  R %3$.1f</string>
+    <string name="azimuth_initial">Azimuth\n0.0 deg</string>
+    <string name="pitch_initial">Pitch\n0.0 deg</string>
+    <string name="roll_initial">Roll\n0.0 deg</string>
+    <string name="accel_initial">Accel  X 0.00  Y 0.00  Z 0.00 m/s2</string>
+    <string name="vector_initial">Vector  A 0.0  P 0.0  R 0.0</string>
+
+    <string name="connect">连接</string>
+    <string name="lang_short">中/EN</string>
+    <!-- 灯控页 -->
+    <string name="light_control">灯光控制</string>
+    <string name="light_control_subtitle">BLE 控制 RGB WS2812 彩灯面板</string>
+    <string name="section_modes">灯效</string>
+    <string name="section_colors">颜色</string>
+    <string name="section_custom">自定义 RGB</string>
+    <string name="section_params">参数</string>
+    <string name="section_scenes">情景</string>
+    <string name="section_innovation">传感器创意</string>
+    <string name="playback">播放控制</string>
+    <string name="prev_mode">上一个</string>
+    <string name="next_mode">下一个</string>
+    <string name="play_pause">播放/暂停</string>
+    <string name="clear_all">清屏</string>
+    <string name="apply">应用</string>
+    <string name="random_color">随机</string>
+    <string name="brightness">亮度</string>
+    <string name="speed">速度</string>
+    <string name="direction">反向</string>
+    <string name="auto_show">自动展示</string>
+    <string name="music_react">音乐律动（麦克风）</string>
+    <string name="posture_control">姿态控灯（倾斜）</string>
+    <string name="shake_color">摇一摇换色</string>
+    <string name="touch_control">触摸控灯</string>
+    <string name="innovation_hint">打开开关后，移动/摇动手机、播放音乐或触摸 LED。APP 计算最终颜色并发送给 FPGA。</string>
+    <string name="mic_permission_needed">音乐模式需要麦克风权限</string>
+    <string name="current_color">当前颜色</string>
+    <!-- 传感器页 -->
+    <string name="live_preview">实时 LED 模拟</string>
+    <string name="enable">开启</string>
+    <string name="disable">关闭</string>
+    <string name="music_page">音乐律动</string>
+    <string name="posture_page">姿态控灯</string>
+    <string name="shake_page">摇一摇</string>
+    <string name="touch_page">触摸控灯</string>
+    <string name="music_hint">开启后在手机旁播放音乐，麦克风音量实时驱动 LED 亮度，上方预览与真实灯带一致。</string>
+    <string name="posture_hint">开启后倾斜手机：前后倾控制亮度，左右倾切换流水方向。</string>
+    <string name="shake_hint">开启后摇动手机即随机换色。</string>
+    <string name="touch_hint">开启后触摸上方 LED 预览区。被触摸的实体灯同步亮起，松手后平滑渐暗。</string>
+    <string name="label_level">音量：%d</string>
+    <string name="label_touch">触摸强度：%d</string>
+    <string name="touch_fade_speed">渐变速度：%d</string>
+    <string name="touch_gradient_color">渐变颜色</string>
+    <string name="touch_gradient_style">渐变方式</string>
+    <string name="label_brightness_v">亮度：%d</string>
+    <string name="label_shakes">摇动次数：%d</string>
+    <string name="label_pos">位置：列%1$.1f 排%2$.0f</string>
+    <string name="label_tilt">重力  X %1$+.2f  Y %2$+.2f</string>
+    <string name="label_dir_v">方向：%s</string>
+    <string name="dir_forward">正向</string>
+    <string name="dir_reverse">反向</string>
+    <string name="sensor_idle">待机 —— 点"开启"</string>
+    <string name="sensor_running">运行中</string>
+
+    <string-array name="language_names">
+        <item>@string/language_system</item>
+        <item>@string/language_english</item>
+        <item>@string/language_chinese</item>
+    </string-array>
+    <string-array name="language_values">
+        <item></item>
+        <item>en</item>
+        <item>zh-CN</item>
+    </string-array>
+</resources>

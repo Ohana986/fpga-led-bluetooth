@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/app_background"
+    android:orientation="vertical">
+
+    <!-- 自定义顶栏（取代系统 ActionBar） -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/app_bar_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="14dp">
+
+        <TextView
+            android:id="@+id/lc_title"
+            style="@style/TechTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/light_control"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/lc_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/tech_chip_offline"
+            android:text="@string/disconnected"
+            android:textColor="@color/appTextPrimary"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/lc_connect"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/tech_button_primary"
+            android:minWidth="0dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/connect"
+            android:textAllCaps="false"
+            android:textColor="@color/appTextPrimary"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/lc_language"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:background="@drawable/tech_button_neutral"
+            android:minWidth="0dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="@string/lang_short"
+            android:textAllCaps="false"
+            android:textColor="@color/appTextSecondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/lc_last_sent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="@string/ready"
+                android:textColor="@color/appTextSecondary"
+                android:textSize="13sp" />
+
+            <!-- 颜色圆盘 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/tech_panel"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TechSectionTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/section_colors" />
+
+                    <View
+                        android:id="@+id/lc_color_preview"
+                        android:layout_width="56dp"
+                        android:layout_height="28dp"
+                        android:background="@drawable/tech_chip_ready" />
+                </LinearLayout>
+
+                <de.kai_morich.simple_bluetooth_le_terminal.ColorWheelView
+                    android:id="@+id/lc_color_wheel"
+                    android:layout_width="match_parent"
+                    android:layout_height="280dp"
+                    android:layout_marginTop="12dp" />
+
+                <Button
+                    android:id="@+id/lc_random"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/tech_button_neutral"
+                    android:text="@string/random_color"
+                    android:textAllCaps="false"
+                    android:textColor="@color/appTextPrimary" />
+            </LinearLayout>
+
+            <!-- 灯效 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/tech_panel"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    style="@style/TechSectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_modes" />
+
+                <GridLayout
+                    android:id="@+id/lc_mode_grid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:columnCount="3" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/lc_prev"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/tech_button_neutral"
+                        android:text="@string/prev_mode"
+                        android:textAllCaps="false"
+                        android:textColor="@color/appTextPrimary" />
+
+                    <Button
+                        android:id="@+id/lc_next"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/tech_button_neutral"
+                        android:text="@string/next_mode"
+                        android:textAllCaps="false"
+                        android:textColor="@color/appTextPrimary" />
+
+                    <Button
+                        android:id="@+id/lc_play"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/tech_button_primary"
+                        android:text="@string/play_pause"
+                        android:textAllCaps="false"
+                        android:textColor="@color/appTextPrimary" />
+
+                    <Button
+                        android:id="@+id/lc_clear"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/tech_button_danger"
+                        android:text="@string/clear_all"
+                        android:textAllCaps="false"
+                        android:textColor="@color/appTextPrimary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 参数 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/tech_panel"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    style="@style/TechSectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_params" />
+
+                <TextView style="@style/TechBody" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/brightness" />
+                <SeekBar android:id="@+id/lc_seek_brightness" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="255" android:progress="96" />
+                <TextView style="@style/TechBody" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/speed" />
+                <SeekBar android:id="@+id/lc_seek_speed" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="255" android:progress="128" />
+
+                <Switch
+                    android:id="@+id/lc_switch_direction"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/direction"
+                    android:textColor="@color/appTextPrimary" />
+
+                <Switch
+                    android:id="@+id/lc_switch_auto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/auto_show"
+                    android:textColor="@color/appTextPrimary" />
+            </LinearLayout>
+
+            <!-- 情景 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/tech_panel"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    style="@style/TechSectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_scenes" />
+
+                <GridLayout
+                    android:id="@+id/lc_scene_grid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:columnCount="3" />
+            </LinearLayout>
+
+            <!-- 传感器创意 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/tech_panel"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    style="@style/TechSectionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_innovation" />
+
+                <Button
+                    android:id="@+id/lc_btn_music"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/tech_button_neutral"
+                    android:text="@string/music_react"
+                    android:textAllCaps="false"
+                    android:textColor="@color/appTextPrimary" />
+
+                <Button
+                    android:id="@+id/lc_btn_posture"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/tech_button_neutral"
+                    android:text="@string/posture_control"
+                    android:textAllCaps="false"
+                    android:textColor="@color/appTextPrimary" />
+
+                <Button
+                    android:id="@+id/lc_btn_shake"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/tech_button_neutral"
+                    android:text="@string/shake_color"
+                    android:textAllCaps="false"
+                    android:textColor="@color/appTextPrimary" />
+
+                <Button
+                    android:id="@+id/lc_btn_touch"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/tech_button_neutral"
+                    android:text="@string/touch_control"
+                    android:textAllCaps="false"
+                    android:textColor="@color/appTextPrimary" />
+
+                <TextView
+                    style="@style/TechBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/innovation_hint" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

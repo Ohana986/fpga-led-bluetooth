@@ -1,0 +1,30 @@
+# Android / Gradle
+.gradle/
+build/
+**/build/
+local.properties
+*.apk
+*.aab
+
+# Quartus generated files
+fpga/db/
+fpga/incremental_db/
+fpga/output_files/
+fpga/simulation/questa/
+*.qws
+*.rpt
+*.sof
+*.pof
+*.jic
+*.vo
+
+# Captures / local debug
+blue.bin
+blue_b64.txt
+.led_simulator_check.js
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,170 @@
+<resources>
+    <string name="app_name">Simple BLE Terminal</string>
+    <string name="devices">BLE Devices</string>
+    <string name="device_console">Device Console</string>
+    <string name="device_console_subtitle">Scan, connect, and control BLE serial devices</string>
+    <string name="scan">SCAN</string>
+    <string name="stop">STOP</string>
+    <string name="scanning">Scanning</string>
+    <string name="scan_hint">Use SCAN to refresh nearby devices</string>
+    <string name="scan_empty">No BLE devices found</string>
+    <string name="bluetooth_not_supported">Bluetooth LE not supported</string>
+    <string name="bluetooth_disabled">Bluetooth is disabled</string>
+    <string name="initializing">Initializing</string>
+    <string name="unnamed_device">&lt;unnamed&gt;</string>
+    <string name="address_label">Address</string>
+    <string name="profile_label">Serial Profile</string>
+    <string name="rssi_label">RSSI</string>
+    <string name="mtu_label">MTU</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="commands">Commands</string>
+    <string name="show_more">Show more</string>
+    <string name="edit">Edit</string>
+    <string name="get_status">GET STATUS</string>
+    <string name="read_temp">READ TEMP</string>
+    <string name="read_humid">READ HUMID</string>
+    <string name="updated_time">Updated: --:--:--</string>
+    <string name="scroll_for_more">Scroll for more</string>
+    <string name="dashboard_no_device">Scan and select a BLE device to open Terminal</string>
+    <string name="ready">Ready</string>
+    <string name="connected">Connected</string>
+    <string name="disconnected">Disconnected</string>
+    <string name="connecting">Connecting</string>
+    <string name="not_connected">Not connected</string>
+    <string name="connection_failed">Connection failed: %s</string>
+    <string name="connection_lost">Connection lost: %s</string>
+    <string name="send_failed">Send failed: %s</string>
+    <string name="empty_command">Empty command</string>
+    <string name="tx_blocked">TX blocked: not connected</string>
+
+    <string name="bluetooth_permission_title">Bluetooth permission</string>
+    <string name="bluetooth_permission_grant">Bluetooth permission is required by this App. Please grant in next dialog.</string>
+    <string name="bluetooth_permission_denied">Bluetooth permission was permanently denied. You have to enable permission \"%s\" in App settings.</string>
+
+    <string name="location_permission_title">Location permission</string>
+    <string name="location_permission_grant">This app does not use location information, but scanning for Bluetooth LE devices requires this permission. Please grant in next dialog.</string>
+    <string name="location_permission_denied">As location permission has not been granted, this app cannot scan for Bluetooth LE devices.</string>
+
+    <string name="pairing_request">PAIRING requested\n-> Perform pairing steps. Connect again</string>
+
+    <string name="terminal_title">Terminal</string>
+    <string name="terminal_subtitle">Live BLE serial stream</string>
+    <string name="terminal_console">Console</string>
+    <string name="terminal_input_hint">Enter command</string>
+    <string name="send">Send</string>
+    <string name="clear">Clear</string>
+    <string name="newline">Newline</string>
+    <string name="none_value">&lt;none&gt;</string>
+    <string name="hex_mode">HEX Mode</string>
+    <string name="ascii_mode">ASCII</string>
+    <string name="background_notification">Background notification</string>
+    <string name="command_deck">Command Deck</string>
+    <string name="command_deck_subtitle">Preset controls and custom frames</string>
+    <string name="device_control">Device Control</string>
+    <string name="actions">Actions</string>
+    <string name="hex_frames">HEX Frames</string>
+    <string name="custom_command">Custom Command</string>
+    <string name="custom">Custom</string>
+    <string name="custom_hex">Custom HEX</string>
+    <string name="custom_command_hint">Text or HEX bytes</string>
+    <string name="recent_events">Recent Events</string>
+    <string name="no_events_yet">No events yet</string>
+    <string name="language">Language</string>
+    <string name="language_title">Language</string>
+    <string name="language_system">System default</string>
+    <string name="language_english">English</string>
+    <string name="language_chinese">中文</string>
+    <string name="bluetooth_settings">Bluetooth settings</string>
+
+    <string name="orientation_lab">Orientation Lab</string>
+    <string name="orientation_subtitle">Phone attitude, compass, and tilt telemetry</string>
+    <string name="orientation_starting">Starting</string>
+    <string name="orientation_live">Live</string>
+    <string name="orientation_unavailable">No supported orientation sensor</string>
+    <string name="orientation_source_checking">Sensor source: checking</string>
+    <string name="orientation_source">Sensor source: %s</string>
+    <string name="orientation_rotation_vector">Rotation vector</string>
+    <string name="orientation_geomagnetic_vector">Geomagnetic rotation vector</string>
+    <string name="orientation_accel_magnetic">Accelerometer + magnetometer</string>
+    <string name="orientation_accel_only">Accelerometer tilt only</string>
+    <string name="live_angles">Live Angles</string>
+    <string name="raw_sensor_readout">Raw Sensor Readout</string>
+    <string name="azimuth_value">Azimuth\n%.1f deg</string>
+    <string name="pitch_value">Pitch\n%.1f deg</string>
+    <string name="roll_value">Roll\n%.1f deg</string>
+    <string name="accel_value">Accel  X %1$.2f  Y %2$.2f  Z %3$.2f m/s2</string>
+    <string name="vector_value">Vector  A %1$.1f  P %2$.1f  R %3$.1f</string>
+    <string name="azimuth_initial">Azimuth\n0.0 deg</string>
+    <string name="pitch_initial">Pitch\n0.0 deg</string>
+    <string name="roll_initial">Roll\n0.0 deg</string>
+    <string name="accel_initial">Accel  X 0.00  Y 0.00  Z 0.00 m/s2</string>
+    <string name="vector_initial">Vector  A 0.0  P 0.0  R 0.0</string>
+
+    <string name="connect">Connect</string>
+    <string name="lang_short">中/EN</string>
+    <!-- Light Control page -->
+    <string name="light_control">Light Control</string>
+    <string name="light_control_subtitle">RGB WS2812 panel over BLE</string>
+    <string name="section_modes">Effects</string>
+    <string name="section_colors">Colors</string>
+    <string name="section_custom">Custom RGB</string>
+    <string name="section_params">Parameters</string>
+    <string name="section_scenes">Scenes</string>
+    <string name="section_innovation">Sensor Magic</string>
+    <string name="playback">Playback</string>
+    <string name="prev_mode">Prev</string>
+    <string name="next_mode">Next</string>
+    <string name="play_pause">Play/Pause</string>
+    <string name="clear_all">Clear</string>
+    <string name="apply">Apply</string>
+    <string name="random_color">Random</string>
+    <string name="brightness">Brightness</string>
+    <string name="speed">Speed</string>
+    <string name="direction">Reverse direction</string>
+    <string name="auto_show">Auto show</string>
+    <string name="music_react">Music reactive (mic)</string>
+    <string name="posture_control">Posture control (tilt)</string>
+    <string name="shake_color">Shake to random color</string>
+    <string name="touch_control">Touch LED control</string>
+    <string name="innovation_hint">Toggle on, then move/shake/play music or touch LEDs. App computes the final colors and streams them to the FPGA.</string>
+    <string name="mic_permission_needed">Microphone permission is needed for music mode</string>
+    <string name="current_color">Current color</string>
+    <!-- Sensor pages -->
+    <string name="live_preview">Live LED Preview</string>
+    <string name="enable">Enable</string>
+    <string name="disable">Disable</string>
+    <string name="music_page">Music Reactive</string>
+    <string name="posture_page">Posture Control</string>
+    <string name="shake_page">Shake</string>
+    <string name="touch_page">Touch LEDs</string>
+    <string name="music_hint">Enable, then play music near the phone. Mic volume drives the LED brightness in real time — preview above matches the real strip.</string>
+    <string name="posture_hint">Enable, then tilt the phone. Forward/back tilt controls brightness, left/right tilt flips the flow direction.</string>
+    <string name="shake_hint">Enable, then shake the phone to jump to a random color.</string>
+    <string name="touch_hint">Enable, then touch the LED preview. Touched lamps light on the FPGA, then fade out smoothly after release.</string>
+    <string name="label_level">Volume: %d</string>
+    <string name="label_touch">Touch strength: %d</string>
+    <string name="touch_fade_speed">Fade speed: %d</string>
+    <string name="touch_gradient_color">Gradient color</string>
+    <string name="touch_gradient_style">Fade style</string>
+    <string name="label_brightness_v">Brightness: %d</string>
+    <string name="label_shakes">Shakes: %d</string>
+    <string name="label_pos">Pos: col %1$.1f  row %2$.0f</string>
+    <string name="label_tilt">Gravity  X %1$+.2f  Y %2$+.2f</string>
+    <string name="label_dir_v">Direction: %s</string>
+    <string name="dir_forward">Forward</string>
+    <string name="dir_reverse">Reverse</string>
+    <string name="sensor_idle">Idle — tap Enable</string>
+    <string name="sensor_running">Running</string>
+
+    <string-array name="language_names">
+        <item>@string/language_system</item>
+        <item>@string/language_english</item>
+        <item>@string/language_chinese</item>
+    </string-array>
+    <string-array name="language_values">
+        <item></item>
+        <item>en</item>
+        <item>zh-CN</item>
+    </string-array>
+
+</resources>

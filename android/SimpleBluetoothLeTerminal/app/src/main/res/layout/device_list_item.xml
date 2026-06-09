@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/tech_panel"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="14dp">
+
+        <TextView
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/tech_chip_ready"
+            android:gravity="center"
+            android:text="BLE"
+            android:textColor="@color/appGreen"
+            android:textSize="11sp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/text1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/appTextPrimary"
+                android:textSize="17sp" />
+
+            <TextView
+                android:id="@+id/text2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="monospace"
+                android:textColor="@color/appTextSecondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/device_profile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="@string/profile_label"
+                android:textColor="@color/appBlue"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/device_rssi"
+            android:layout_width="72dp"
+            android:layout_height="42dp"
+            android:gravity="center"
+            android:text="-- dBm"
+            android:textColor="@color/appBlue"
+            android:textSize="15sp" />
+
+        <TextView
+            android:layout_width="26dp"
+            android:layout_height="42dp"
+            android:gravity="center"
+            android:text=">"
+            android:textColor="@color/appTextSecondary"
+            android:textSize="22sp" />
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="newline_names">
+        <item>CR+LF</item>
+        <item>LF</item>
+        <item>&lt;无&gt;</item>
+    </string-array>
+    <string-array name="newline_values">
+        <item>
+</item>
+        <item>
+</item>
+        <item></item>
+    </string-array>
+
+    <string-array name="light_modes">
+        <item>关灯</item>
+        <item>固定</item>
+        <item>白光</item>
+        <item>呼吸</item>
+        <item>闪烁</item>
+        <item>慢闪</item>
+        <item>流水</item>
+        <item>拖尾</item>
+        <item>往返</item>
+        <item>填充</item>
+        <item>奇偶</item>
+        <item>进度条</item>
+        <item>彩虹</item>
+        <item>流动彩虹</item>
+        <item>彩虹呼吸</item>
+        <item>星光</item>
+        <item>火焰</item>
+        <item>自动</item>
+    </string-array>
+
+    <string-array name="light_colors">
+        <item>红</item>
+        <item>绿</item>
+        <item>蓝</item>
+        <item>白</item>
+        <item>粉</item>
+        <item>黄</item>
+        <item>青</item>
+        <item>紫</item>
+        <item>橙</item>
+        <item>暖白</item>
+        <item>冰蓝</item>
+        <item>青柠</item>
+        <item>玫红</item>
+        <item>湖蓝</item>
+        <item>金</item>
+        <item>柔紫</item>
+        <item>自定义</item>
+    </string-array>
+
+    <string-array name="light_scenes">
+        <item>睡眠</item>
+        <item>学习</item>
+        <item>游戏</item>
+        <item>聚会</item>
+        <item>浪漫</item>
+        <item>展示</item>
+    </string-array>
+
+    <string-array name="touch_gradient_colors">
+        <item>青蓝到紫粉</item>
+        <item>白热火焰</item>
+        <item>彩虹流动</item>
+        <item>冰蓝辉光</item>
+    </string-array>
+
+    <string-array name="touch_fade_modes">
+        <item>线性</item>
+        <item>柔和</item>
+        <item>余晖</item>
+    </string-array>
+</resources>
