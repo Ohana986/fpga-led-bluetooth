@@ -11,18 +11,23 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="popupMenuStyle">@style/PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/OverflowMenu</item>
     </style>
 
-    <style name="PopupMenu" parent="Widget.AppCompat.PopupMenu.Overflow">
-        <item name="android:popupBackground">@color/appSurfaceHigh</item>
+    <style name="OverflowMenu" parent="Widget.AppCompat.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/popup_background</item>
         <item name="android:textColor">@color/appTextPrimary</item>
+        <item name="android:textColorSecondary">@color/appTextSecondary</item>
     </style>
 
     <style name="AppPopupTheme" parent="ThemeOverlay.AppCompat.Dark">
-        <item name="android:popupBackground">@color/appSurfaceHigh</item>
+        <item name="android:popupBackground">@drawable/popup_background</item>
         <item name="android:textColor">@color/appTextPrimary</item>
+        <item name="android:textColorSecondary">@color/appTextSecondary</item>
+        <item name="colorSurface">@color/appSurfaceHigh</item>
+        <item name="colorOnSurface">@color/appTextPrimary</item>
         <item name="colorBackgroundFloating">@color/appSurfaceHigh</item>
+        <item name="colorOnBackground">@color/appTextPrimary</item>
     </style>
 
     <style name="TechTitle">
