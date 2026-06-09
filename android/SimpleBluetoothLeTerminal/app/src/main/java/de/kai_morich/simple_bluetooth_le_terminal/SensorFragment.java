@@ -93,9 +93,9 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
                 float gny = clampf( gravY / 9.8f, -1f, 1f);
                 if (enabled) {
                     sim.step(gnx, gny);
-                    int[] cols = sim.render(gnx, gny, 255);
+                    float mag = clampf((float)Math.sqrt(gnx*gnx + gny*gny), 0f, 1f);
+                    int[] cols = sim.render(gnx, gny, postureBrightness(mag));
                     if (ledView != null) ledView.setColors(cols);
-                    float mag = (float)Math.sqrt(gnx*gnx + gny*gny);
                     setBar(mag);
                     long now = SystemClock.uptimeMillis();
                     if (now - lastPixSend >= 33) {
@@ -309,9 +309,15 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
         gravY = 0f;
         lastPixSend = 0;
         sim.reset();
-        int[] cols = sim.render(0f, 0f, 255);
+        int[] cols = sim.render(0f, 0f, postureBrightness(0f));
         if (ledView != null) ledView.setColors(cols);
         sendPixels(cols);
+    }
+
+    private int postureBrightness(float mag) {
+        float k = clampf(mag, 0f, 1f);
+        k = k * k * (3f - 2f * k);
+        return 72 + Math.round(k * 183f);
     }
 
     private void stopPostureStream() {

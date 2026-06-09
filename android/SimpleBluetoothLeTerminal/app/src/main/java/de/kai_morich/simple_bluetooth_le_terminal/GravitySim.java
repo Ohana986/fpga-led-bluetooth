@@ -79,7 +79,7 @@ public class GravitySim {
             if (idx >= 4) { col = idx-4; row = 0; } else { col = 3-idx; row = 1; }
             int px2 = 2*col-3, py2 = 2*row-1;
             float proj = px2*gnx + py2*gny;            // 重力方向投影，随倾斜放大
-            float depth = 0.5f + proj/8f;              // 0..1（倾斜越大越拉开）
+            float depth = 0.5f + proj/6f;              // 0..1（倾斜越大越拉开）
             if (depth<0) depth=0; if (depth>1) depth=1;
             float level = depth*0.75f + (dens[idx]/maxd)*0.25f;
             if (level<0) level=0; if (level>1) level=1;
