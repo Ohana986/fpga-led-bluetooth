@@ -23,7 +23,7 @@
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
             android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-            app:popupTheme="@style/ThemeOverlay.AppCompat.Dark"
+            app:popupTheme="@style/AppPopupTheme"
             app:titleTextColor="@color/appTextPrimary" />
 
     </com.google.android.material.appbar.AppBarLayout>
