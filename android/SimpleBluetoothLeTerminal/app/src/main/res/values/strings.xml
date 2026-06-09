@@ -143,6 +143,8 @@
     <string name="touch_hint">Enable, then touch the LED preview. Touched lamps light on the FPGA, then fade out smoothly after release.</string>
     <string name="label_level">Volume: %d</string>
     <string name="label_touch">Touch strength: %d</string>
+    <string name="music_gradient_scheme">Music color scheme</string>
+    <string name="touch_relative_brightness">Relative brightness: %d%%</string>
     <string name="touch_fade_speed">Fade speed: %d</string>
     <string name="touch_gradient_color">Gradient color</string>
     <string name="touch_gradient_style">Fade style</string>

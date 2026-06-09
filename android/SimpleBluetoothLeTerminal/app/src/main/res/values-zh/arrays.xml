@@ -70,6 +70,13 @@
         <item>冰蓝辉光</item>
     </string-array>
 
+    <string-array name="music_gradient_colors">
+        <item>冷到热</item>
+        <item>海洋白浪</item>
+        <item>火焰爆发</item>
+        <item>彩虹音阶</item>
+    </string-array>
+
     <string-array name="touch_fade_modes">
         <item>线性</item>
         <item>柔和</item>

@@ -143,6 +143,8 @@
     <string name="touch_hint">开启后触摸上方 LED 预览区。被触摸的实体灯同步亮起，松手后平滑渐暗。</string>
     <string name="label_level">音量：%d</string>
     <string name="label_touch">触摸强度：%d</string>
+    <string name="music_gradient_scheme">律动颜色方案</string>
+    <string name="touch_relative_brightness">相对亮度：%d%%</string>
     <string name="touch_fade_speed">渐变速度：%d</string>
     <string name="touch_gradient_color">渐变颜色</string>
     <string name="touch_gradient_style">渐变方式</string>

@@ -73,6 +73,13 @@
         <item>Ice glow</item>
     </string-array>
 
+    <string-array name="music_gradient_colors">
+        <item>Cold to hot</item>
+        <item>Ocean white</item>
+        <item>Flame burst</item>
+        <item>Rainbow scale</item>
+    </string-array>
+
     <string-array name="touch_fade_modes">
         <item>Linear</item>
         <item>Smooth</item>

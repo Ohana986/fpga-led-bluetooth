@@ -60,12 +60,12 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
     private LedStripView ledView;
     private EffectEngine engine = new EffectEngine();
     private TextView titleText, statusText, mainText, subText, hintText;
-    private TextView touchSpeedLabel;
-    private View bar, colorView;
+    private TextView touchSpeedLabel, touchBrightnessLabel;
+    private View bar, colorView, musicOptions;
     private View touchOptions;
     private Button actionBtn;
-    private SeekBar touchSpeed;
-    private Spinner touchColorMode, touchFadeMode;
+    private SeekBar touchSpeed, touchBrightness;
+    private Spinner touchColorMode, touchFadeMode, musicColorMode;
 
     private boolean enabled = false;
     private int shakeCount = 0;
@@ -75,9 +75,13 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
     private final int[] touchActiveLevels = new int[8];
     private final int[] touchRelease = new int[8];
     private int touchFadeSpeed = 25;
+    private int touchBrightnessPercent = 100;
     private int touchGradientMode = 0;
     private int touchFadeModeValue = 1;
     private boolean touchDirty = false;
+    private final int[] musicColors = new int[8];
+    private int musicGradientMode = 0;
+    private int musicPhase = 0;
 
     // 重力流体（手机端粒子模拟）：原始重力分量 + 模拟器
     private float gravX = 0f, gravY = 0f;
@@ -145,8 +149,12 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
                     setBar(0f);
                 }
             } else {
-                engine.step();
-                if (ledView != null) ledView.setColors(engine.render());
+                if (type == TYPE_MUSIC) {
+                    if (ledView != null) ledView.setColors(musicColors);
+                } else {
+                    engine.step();
+                    if (ledView != null) ledView.setColors(engine.render());
+                }
             }
             anim.postDelayed(this, 16);   // ~60fps 预览
         }
@@ -193,8 +201,12 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
         hintText   = v.findViewById(R.id.sensor_hint);
         bar        = v.findViewById(R.id.sensor_bar);
         colorView  = v.findViewById(R.id.sensor_color);
+        musicOptions = v.findViewById(R.id.music_options);
+        musicColorMode = v.findViewById(R.id.music_color_mode);
         touchOptions = v.findViewById(R.id.touch_options);
         touchSpeedLabel = v.findViewById(R.id.touch_speed_label);
+        touchBrightnessLabel = v.findViewById(R.id.touch_brightness_label);
+        touchBrightness = v.findViewById(R.id.touch_brightness);
         touchSpeed = v.findViewById(R.id.touch_speed);
         touchColorMode = v.findViewById(R.id.touch_color_mode);
         touchFadeMode = v.findViewById(R.id.touch_fade_mode);
@@ -207,7 +219,10 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
             case TYPE_MUSIC:
                 titleText.setText(R.string.music_page);
                 hintText.setText(R.string.music_hint);
-                engine.mode = 1; engine.colorSel = 6;          // 固定青色，亮度随节拍脉动
+                if (musicOptions != null) musicOptions.setVisibility(View.VISIBLE);
+                setupMusicOptions();
+                renderMusicColors(0);
+                if (ledView != null) ledView.setColors(musicColors);
                 mainText.setText(getString(R.string.label_level, 0));
                 break;
             case TYPE_POSTURE:
@@ -253,6 +268,7 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
             stopMusic();
             if (accel != null) sensorManager.unregisterListener(this);
             engine.musicLevel = 0;
+            if (type == TYPE_MUSIC) sendPixels(null);
             if (type == TYPE_POSTURE) stopPostureStream();
             if (type == TYPE_TOUCH) stopTouchStream();
             subText.setText(R.string.sensor_idle);
@@ -317,7 +333,7 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
     private int postureBrightness(float mag) {
         float k = clampf(mag, 0f, 1f);
         k = k * k * (3f - 2f * k);
-        return 72 + Math.round(k * 183f);
+        return 4 + Math.round(k * 251f);
     }
 
     private void stopPostureStream() {
@@ -397,6 +413,19 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
     }
 
     private void setupTouchOptions() {
+        if (touchBrightness != null) {
+            touchBrightnessPercent = touchBrightness.getProgress();
+            updateTouchBrightnessLabel();
+            touchBrightness.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    touchBrightnessPercent = progress;
+                    updateTouchBrightnessLabel();
+                    refreshTouchColors();
+                }
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override public void onStopTrackingTouch(SeekBar seekBar) { refreshTouchColors(); }
+            });
+        }
         if (touchSpeed != null) {
             touchFadeSpeed = touchSpeed.getProgress();
             updateTouchSpeedLabel();
@@ -435,6 +464,10 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
         if (touchSpeedLabel != null) touchSpeedLabel.setText(getString(R.string.touch_fade_speed, touchFadeSpeed));
     }
 
+    private void updateTouchBrightnessLabel() {
+        if (touchBrightnessLabel != null) touchBrightnessLabel.setText(getString(R.string.touch_relative_brightness, touchBrightnessPercent));
+    }
+
     private void refreshTouchColors() {
         int maxLevel = 0;
         for (int i = 0; i < 8; i++) {
@@ -465,6 +498,7 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
 
     private int touchColor(int release, int level) {
         level = Math.max(0, Math.min(255, level));
+        level = Math.max(0, Math.min(255, level * touchBrightnessPercent / 100));
         int base = touchGradientColor(release);
         int r = Color.red(base) * level / 255;
         int g = Color.green(base) * level / 255;
@@ -502,6 +536,20 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
     private static float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
     // ---------------- 音乐 ----------------
+    private void setupMusicOptions() {
+        if (musicColorMode == null) return;
+        musicColorMode.setSelection(musicGradientMode);
+        musicColorMode.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                musicGradientMode = position;
+                renderMusicColors(engine.musicLevel);
+                if (ledView != null) ledView.setColors(musicColors);
+                if (enabled) sendPixels(musicColors);
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
+    }
+
     private void requestMic() {
         if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
             startMusic();
@@ -511,6 +559,8 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
 
     private void startMusic() {
         if (musicOn) return;
+        renderMusicColors(0);
+        sendPixels(musicColors);
         musicOn = true;
         musicThread = new Thread(this::musicLoop, "music-react");
         musicThread.start();
@@ -540,8 +590,13 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
                     double rms = Math.sqrt((double)sum / n);
                     final int level = (int)Math.min(255, rms / 32767.0 * 255 * 6);
                     engine.musicLevel = level;
-                    sendFrame(C_MUSIC, level, 0, 0);
-                    runOnUi(() -> { mainText.setText(getString(R.string.label_level, level)); setBar(level / 255f); });
+                    renderMusicColors(level);
+                    sendPixels(musicColors);
+                    runOnUi(() -> {
+                        mainText.setText(getString(R.string.label_level, level));
+                        setBar(level / 255f);
+                        if (ledView != null) ledView.setColors(musicColors);
+                    });
                 }
                 try { Thread.sleep(50); } catch (InterruptedException ie) { break; }
             }
@@ -549,7 +604,37 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
         } finally {
             if (recorder != null) { try { recorder.stop(); } catch (Exception ignored) {} recorder.release(); }
             engine.musicLevel = 0;
-            sendFrame(C_MUSIC, 0, 0, 0);
+            renderMusicColors(0);
+            sendPixels(null);
+        }
+    }
+
+    private void renderMusicColors(int level) {
+        level = Math.max(0, Math.min(255, level));
+        musicPhase = (musicPhase + 11 + level / 18) & 0xFF;
+        for (int i = 0; i < 8; i++) {
+            int wave = Math.max(0, level - Math.abs(i - 3) * 18);
+            int t = Math.max(0, Math.min(255, wave + musicPhase / 5));
+            int base = musicGradientColor(t);
+            int sparkle = level > 170 && ((musicPhase / 16 + i) & 3) == 0 ? 32 : 0;
+            int r = Math.min(255, Color.red(base) * wave / 255 + sparkle);
+            int g = Math.min(255, Color.green(base) * wave / 255 + sparkle);
+            int b = Math.min(255, Color.blue(base) * wave / 255 + sparkle);
+            musicColors[i] = Color.rgb(r, g, b);
+        }
+    }
+
+    private int musicGradientColor(int t) {
+        t = Math.max(0, Math.min(255, t));
+        switch (musicGradientMode) {
+            case 1:
+                return blend3(0xFF002040, 0xFF00C8FF, 0xFFFFFFFF, t);
+            case 2:
+                return blend3(0xFF240000, 0xFFFF5A00, 0xFFFFFFFF, t);
+            case 3:
+                return Color.HSVToColor(new float[]{(260f - t * 260f / 255f + musicPhase) % 360f, 1f, 1f});
+            default:
+                return GravitySim.palette(t);
         }
     }
 
@@ -563,7 +648,12 @@ public class SensorFragment extends Fragment implements ServiceConnection, Seria
     private void applyInitialMode() {
         // 进入页面时把预览所用的模式同步给 FPGA，保证两边一致
         switch (type) {
-            case TYPE_MUSIC:   sendFrame(C_MODE, 1, 0, 0); sendFrame(C_COLOR, 6, 0, 0); break;
+            case TYPE_MUSIC:
+                if (enabled) {
+                    sendFrame(C_MODE, MODE_EXT, 0, 0);
+                    sendPixels(musicColors);
+                }
+                break;
             case TYPE_POSTURE:
                 if (enabled) {
                     sendFrame(C_MODE, MODE_EXT, 0, 0);   // FPGA external true-color pixel mode

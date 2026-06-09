@@ -110,6 +110,27 @@
                 android:visibility="gone" />
 
             <LinearLayout
+                android:id="@+id/music_options"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/TechBody"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/music_gradient_scheme" />
+
+                <Spinner
+                    android:id="@+id/music_color_mode"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:entries="@array/music_gradient_colors" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/touch_options"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -118,10 +139,25 @@
                 android:visibility="gone">
 
                 <TextView
+                    android:id="@+id/touch_brightness_label"
+                    style="@style/TechBody"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/touch_relative_brightness" />
+
+                <SeekBar
+                    android:id="@+id/touch_brightness"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="150"
+                    android:progress="100" />
+
+                <TextView
                     android:id="@+id/touch_speed_label"
                     style="@style/TechBody"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
                     android:text="@string/touch_fade_speed" />
 
                 <SeekBar
