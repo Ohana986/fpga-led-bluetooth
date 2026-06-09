@@ -19,6 +19,8 @@ AA 12 R0 G0 B0 ... R7 G7 B7 55
 
 The FPGA only receives the final 24-bit RGB pixels and displays them in external pixel mode (`mode=19`). Color calculation for posture and touch effects is done on the phone side.
 
+For future feature work, see [FEATURE_EXTENSION.md](FEATURE_EXTENSION.md). New effects should prefer sending final 24-bit RGB pixels with `AA 12` instead of adding FPGA-side color computation.
+
 ## Build
 
 Android:
